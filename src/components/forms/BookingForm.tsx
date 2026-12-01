@@ -1,0 +1,210 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { PRACTICE_AREAS } from "@/lib/content";
+
+const inputCls =
+  "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-sm text-ink placeholder:text-ink-faint/60 outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
+
+const TIME_SLOTS = [
+  "09:30",
+  "10:30",
+  "11:30",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+];
+
+function todayISO() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export default function BookingForm() {
+  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [msg, setMsg] = useState("");
+  const [slot, setSlot] = useState("");
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.preferredTime = slot;
+    setState("sending");
+    try {
+      const res = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        setState("ok");
+        setMsg(json.message ?? "تم الحجز.");
+      } else {
+        setState("error");
+        setMsg(json.error ?? "حدث خطأ ما.");
+      }
+    } catch {
+      setState("error");
+      setMsg("تعذّر الإرسال. تحقق من اتصالك وحاول مجددًا.");
+    }
+  }
+
+  if (state === "ok") {
+    return (
+      <div className="rounded-3xl border border-gold/40 bg-gold/10 p-10 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold text-2xl text-wine-deep">
+          ✓
+        </span>
+        <h3 className="mt-6 text-xl font-bold text-wine">تم استلام طلب الحجز</h3>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-ink-soft">
+          {msg}
+        </p>
+        <button
+          type="button"
+          onClick={() => setState("idle")}
+          className="mt-7 rounded-full border border-wine/25 px-6 py-3 text-xs font-bold text-wine transition-colors hover:border-gold hover:text-gold-deep"
+        >
+          حجز موعد آخر
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6" noValidate>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="bk-name" className="mb-2 block text-xs font-semibold text-wine">
+            الاسم الكامل <span className="text-gold-deep">*</span>
+          </label>
+          <input id="bk-name" name="name" required placeholder="اكتب اسمك" className={inputCls} />
+        </div>
+        <div>
+          <label htmlFor="bk-phone" className="mb-2 block text-xs font-semibold text-wine">
+            رقم الهاتف / الواتساب <span className="text-gold-deep">*</span>
+          </label>
+          <input
+            id="bk-phone"
+            name="phone"
+            required
+            dir="ltr"
+            inputMode="tel"
+            placeholder="+216 XX XXX XXX"
+            className={`${inputCls} numeral text-left`}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="bk-email" className="mb-2 block text-xs font-semibold text-wine">
+          البريد الإلكتروني <span className="text-gold-deep">*</span>
+        </label>
+        <input
+          id="bk-email"
+          name="email"
+          type="email"
+          required
+          dir="ltr"
+          placeholder="name@example.com"
+          className={`${inputCls} text-left`}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="bk-case" className="mb-2 block text-xs font-semibold text-wine">
+          مجال المسألة القانونية <span className="text-gold-deep">*</span>
+        </label>
+        <select id="bk-case" name="caseType" required defaultValue="" className={inputCls}>
+          <option value="" disabled>
+            اختر مجال الاختصاص…
+          </option>
+          {PRACTICE_AREAS.map((a) => (
+            <option key={a.id} value={`${a.shortBadge} — ${a.title}`}>
+              {a.shortBadge} — {a.title}
+            </option>
+          ))}
+          <option value="استشارة عامة / أخرى">استشارة عامة / أخرى</option>
+        </select>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="bk-date" className="mb-2 block text-xs font-semibold text-wine">
+            التاريخ المفضل <span className="text-gold-deep">*</span>
+          </label>
+          <input
+            id="bk-date"
+            name="preferredDate"
+            type="date"
+            required
+            min={todayISO()}
+            dir="ltr"
+            className={`${inputCls} numeral text-left`}
+          />
+        </div>
+        <div>
+          <span className="mb-2 block text-xs font-semibold text-wine">
+            الوقت المفضل <span className="text-gold-deep">*</span>
+          </span>
+          <div className="grid grid-cols-4 gap-2">
+            {TIME_SLOTS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setSlot(t)}
+                className={`numeral rounded-lg border px-1 py-2.5 text-center text-xs font-semibold transition-all ${
+                  slot === t
+                    ? "border-gold bg-gold text-wine-deep"
+                    : "border-ink/15 bg-white/85 text-ink-soft hover:border-gold/60"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <input type="hidden" name="preferredTime" value={slot} readOnly />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="bk-notes" className="mb-2 block text-xs font-semibold text-wine">
+          وصف موجز للمسألة (اختياري)
+        </label>
+        <textarea
+          id="bk-notes"
+          name="notes"
+          rows={4}
+          placeholder="أسطر قليلة عن موقفك لتجهيز فريق المكتب قبل الموعد."
+          className={`${inputCls} resize-y`}
+        />
+      </div>
+
+      {state === "error" && (
+        <p className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+          {msg}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-xs text-[11px] leading-5 text-ink-faint">
+          الموعد مبدئي حتى تأكيد فريق المكتب لك هاتفيًا أو عبر الواتساب.
+        </p>
+        <button
+          type="submit"
+          disabled={state === "sending" || !slot}
+          className="rounded-full bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {state === "sending" ? "جارٍ الحجز…" : "تأكيد طلب الحجز"}
+        </button>
+      </div>
+      {!slot && (
+        <p className="text-[11px] text-gold-deep">* اختر الوقت المفضل إكمالًا للطلب.</p>
+      )}
+    </form>
+  );
+}
