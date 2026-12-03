@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Arrow from "@/components/Arrow";
 import type { BlogPost } from "@/db/schema";
 import BlogCard from "@/components/BlogCard";
 
@@ -148,9 +149,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
                     </div>
                     <span className="inline-flex items-center gap-2 text-sm font-bold text-gold-deep">
                       اقرأ التحليل
-                      <span className="transition-transform duration-300 group-hover:-translate-x-1.5">
-                        ←
-                      </span>
+                      <Arrow className="transition-transform duration-300 group-hover:-translate-x-1.5" />
                     </span>
                   </div>
                 </div>

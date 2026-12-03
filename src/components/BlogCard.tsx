@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { BlogPost } from "@/db/schema";
+import Arrow from "@/components/Arrow";
 
 const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
   year: "numeric",
@@ -75,9 +76,7 @@ export default function BlogCard({
             </span>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-gold-deep">
               اقرأ التحليل
-              <span className="transition-transform duration-300 group-hover:-translate-x-1">
-                ←
-              </span>
+              <Arrow className="transition-transform duration-300 group-hover:-translate-x-1" />
             </span>
           </div>
         </div>

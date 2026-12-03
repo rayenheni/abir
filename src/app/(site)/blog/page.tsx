@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "المعرفة القانونية",
   description:
-    "قراءات وتحليلات قانونية بقلم الأستاذة المحامية عبير واعر في القانون المدني، العقاري، التجاري، الأحوال الشخصية، القضايا الجناحية والجنائية، تحرير العقود، والنظام الأساسي للشركات.",
+    "قراءات وتحليلات قانونية بقلم الأستاذة المحامية عبير الواعر في القانون المدني، العقاري، التجاري، الأحوال الشخصية، القضايا الجناحية والجنائية، تحرير العقود، والنظام الأساسي للشركات.",
   alternates: { canonical: "/blog" },
 };
 
@@ -27,26 +27,21 @@ export default async function BlogPage() {
     <>
       <PageHero
         crumb="المعرفة القانونية"
-        eyebrow="المعرفة القانونية · بقلم الأستاذة عبير واعر"
-        title="قراءات استباقية في القانون، لدرء النزاع قبل وقوعه."
-        description="تحليلات رصينة، مستجدات تشريعية، وأدلة تطبيقية مستخلصة من خبرة المكتب منذ عام 2010؛ صيغت بلغة واضحة تخدم أصحاب الحقوق والمؤسسات والباحثين."
+        title="المعرفة القانونية"
+        description={`مقالات في القانون بقلم الأستاذة ${SITE.nameAr}.`}
       />
 
-      <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-20">
+      <section className="mx-auto max-w-[1180px] px-[clamp(18px,4.2vw,56px)] py-16 sm:py-20">
         <BlogList posts={posts} />
       </section>
 
       {/* CTA */}
       <section className="border-t border-ink/8 bg-beige/55 py-16">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-6 px-[clamp(18px,4.2vw,56px)]">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-6 px-[clamp(18px,4.2vw,56px)]">
           <div>
             <h2 className="text-xl font-bold text-wine">
               هل لديك مسألة قانونية أو عقد ترغب في مراجعته؟
             </h2>
-            <p className="mt-2 text-sm text-ink-soft">
-              تواصل مباشرة مع {SITE.firmNameAr} للحصول على تقييم قانوني دقيق
-              لموقفك.
-            </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link

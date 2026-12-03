@@ -4,12 +4,7 @@ import { preload } from "react-dom";
 // Fonts are self-hosted (served from this site, not from Google): one fewer
 // third-party connection, no render-blocking external stylesheet, no tracking.
 import "@fontsource/ibm-plex-sans-arabic/400.css";
-import "@fontsource/ibm-plex-sans-arabic/500.css";
-import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "@fontsource/ibm-plex-sans-arabic/700.css";
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/400-italic.css";
-import "@fontsource/amiri/700.css";
 import "./globals.css";
 import { SITE } from "@/lib/content";
 import { OG_IMAGE } from "@/lib/seo";
@@ -17,19 +12,19 @@ import { getSiteUrl } from "@/lib/site";
 
 const TITLE = `${SITE.firmNameAr} | ${SITE.slogan}`;
 const DESCRIPTION =
-  "مكتب الأستاذة المحامية عبير واعر للمحاماة والاستشارات القانونية — خبرة راسخة منذ عام 2010 في القضايا المدنية، العقارية، التجارية، الأحوال الشخصية، الجناحية، الجنائية، تحرير العقود، والنظام الأساسي للشركات.";
+  "مكتب الأستاذة المحامية عبير الواعر للمحاماة والاستشارات القانونية — خبرة راسخة منذ عام 2010 في القضايا المدنية، العقارية، التجارية، الأحوال الشخصية، الجناحية، الجنائية، تحرير العقود، والنظام الأساسي للشركات.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   applicationName: SITE.firmNameAr,
   title: {
     default: TITLE,
-    template: "%s | الأستاذة عبير واعر للمحاماة والاستشارات القانونية",
+    template: "%s | الأستاذة عبير الواعر للمحاماة والاستشارات القانونية",
   },
   description: DESCRIPTION,
   keywords: [
-    "عبير واعر",
-    "المحامية عبير واعر",
+    "عبير الواعر",
+    "المحامية عبير الواعر",
     "مكتب محاماة",
     "استشارات قانونية",
     "قانون مدني",
@@ -67,9 +62,11 @@ export const viewport: Viewport = {
   themeColor: "#1a080e",
 };
 
-// The font files used by nearly every page: body text (400), labels and buttons
-// (600) and headings (700), each in its Arabic and Latin part (the Latin part
-// also covers spaces and digits).
+// The font files used by nearly every page: body text (400) and headings,
+// labels and buttons (700), each in its Arabic and Latin part (the Latin part
+// also covers spaces and digits). Only these two weights are shipped: a medium
+// (500) or semibold (600) request is served by the nearest one (400 or 700),
+// which keeps the first load about 130 KB lighter.
 // They are fetched at the very start of the page load, in parallel with the CSS,
 // so the real font is usually in place before the first paint and text does not
 // jump when it arrives. `new URL(…, import.meta.url)` resolves to the same
@@ -77,14 +74,6 @@ export const viewport: Viewport = {
 const CRITICAL_FONTS = [
   new URL(
     "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2",
     import.meta.url,
   ).href,
   new URL(

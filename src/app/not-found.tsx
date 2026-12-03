@@ -16,7 +16,7 @@ export default function NotFound() {
         className="on-dark flex min-h-[80svh] flex-col items-center justify-center bg-wine-deep px-6 pb-20 pt-40 text-center"
       >
         <p
-          className="font-display text-7xl italic text-gold/80"
+          className="numeral text-7xl font-bold text-gold/80"
           aria-hidden="true"
         >
           404

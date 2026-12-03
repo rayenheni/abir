@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Arrow from "@/components/Arrow";
 import { cookies } from "next/headers";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
@@ -55,7 +56,7 @@ export default async function AdminPage() {
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-wine-deep text-on-wine">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-[clamp(18px,4.2vw,56px)] py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 font-display text-xs font-bold text-gold">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 text-xs font-bold text-gold">
               ع.و
             </span>
             <div>
@@ -76,7 +77,8 @@ export default async function AdminPage() {
               href="/"
               className="rounded-full border border-on-wine/25 px-5 py-2 text-xs font-semibold text-on-wine transition-colors hover:border-gold hover:text-gold"
             >
-              ← العودة للموقع
+              <Arrow className="me-1.5 rotate-180" />
+              العودة للموقع
             </Link>
           </div>
         </div>
@@ -98,7 +100,7 @@ export default async function AdminPage() {
               key={s.label}
               className="rounded-2xl border border-ink/10 bg-white/80 p-6 shadow-[var(--shadow-card)]"
             >
-              <p className="numeral font-display text-3xl font-bold text-gold-deep">
+              <p className="numeral text-3xl font-bold text-gold-deep">
                 {s.value}
               </p>
               <p className="mt-2 text-xs font-semibold text-ink-soft">
