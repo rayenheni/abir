@@ -23,6 +23,13 @@ export default function StatCounter({
         const entry = entries[0];
         if (entry.isIntersecting && !started.current) {
           started.current = true;
+          io.disconnect();
+          // Visitors who asked their device for reduced motion get the final
+          // number straight away instead of a count-up.
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDisplay(value);
+            return;
+          }
           const t0 = performance.now();
           const tick = (now: number) => {
             const p = Math.min((now - t0) / duration, 1);
@@ -31,10 +38,9 @@ export default function StatCounter({
             if (p < 1) requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
-          io.disconnect();
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.4 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -42,8 +48,15 @@ export default function StatCounter({
 
   return (
     <span ref={ref} className="numeral">
-      {display.toLocaleString("en-US")}
-      {suffix}
+      {/* Screen readers get the real figure; the animated one is only visual. */}
+      <span className="sr-only">
+        {value.toLocaleString("en-US")}
+        {suffix}
+      </span>
+      <span aria-hidden="true">
+        {display.toLocaleString("en-US")}
+        {suffix}
+      </span>
     </span>
   );
 }

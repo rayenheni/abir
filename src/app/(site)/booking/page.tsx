@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import BookingForm from "@/components/forms/BookingForm";
 import { SITE } from "@/lib/content";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "احجز موعد استشارة",
   description:
     "احجز موعد استشارتك القانونية مع مكتب الأستاذة المحامية عبير واعر في القضايا المدنية أو العقارية أو التجارية أو الشخصية أو الجناحية والجنائية أو تحرير العقود والأنظمة الأساسية للشركات.",
+  alternates: { canonical: "/booking" },
 };
 
 const STEPS = [

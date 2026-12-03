@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PRACTICE_AREAS } from "@/lib/content";
 
 const inputCls =
-  "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-sm text-ink placeholder:text-ink-faint/60 outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
+  "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-base text-ink placeholder:text-ink-faint/85 outline-none sm:text-sm transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
 
 const TIME_SLOTS = [
   "09:30",
@@ -27,6 +27,12 @@ export default function BookingForm() {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [slot, setSlot] = useState("");
+  const successRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to the confirmation so screen-reader users hear it.
+  useEffect(() => {
+    if (state === "ok") successRef.current?.focus();
+  }, [state]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,7 +62,12 @@ export default function BookingForm() {
 
   if (state === "ok") {
     return (
-      <div className="rounded-3xl border border-gold/40 bg-gold/10 p-10 text-center">
+      <div
+        ref={successRef}
+        tabIndex={-1}
+        role="status"
+        className="rounded-3xl border border-gold/40 bg-gold/10 p-10 text-center outline-none"
+      >
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold text-2xl text-wine-deep">
           ✓
         </span>
@@ -82,7 +93,7 @@ export default function BookingForm() {
           <label htmlFor="bk-name" className="mb-2 block text-xs font-semibold text-wine">
             الاسم الكامل <span className="text-gold-deep">*</span>
           </label>
-          <input id="bk-name" name="name" required placeholder="اكتب اسمك" className={inputCls} />
+          <input id="bk-name" name="name" required autoComplete="name" placeholder="اكتب اسمك" className={inputCls} />
         </div>
         <div>
           <label htmlFor="bk-phone" className="mb-2 block text-xs font-semibold text-wine">
@@ -91,7 +102,9 @@ export default function BookingForm() {
           <input
             id="bk-phone"
             name="phone"
+            type="tel"
             required
+            autoComplete="tel"
             dir="ltr"
             inputMode="tel"
             placeholder="+216 XX XXX XXX"
@@ -109,6 +122,7 @@ export default function BookingForm() {
           name="email"
           type="email"
           required
+          autoComplete="email"
           dir="ltr"
           placeholder="name@example.com"
           className={`${inputCls} text-left`}
@@ -148,14 +162,22 @@ export default function BookingForm() {
           />
         </div>
         <div>
-          <span className="mb-2 block text-xs font-semibold text-wine">
+          <span
+            id="bk-time-label"
+            className="mb-2 block text-xs font-semibold text-wine"
+          >
             الوقت المفضل <span className="text-gold-deep">*</span>
           </span>
-          <div className="grid grid-cols-4 gap-2">
+          <div
+            role="group"
+            aria-labelledby="bk-time-label"
+            className="grid grid-cols-4 gap-2"
+          >
             {TIME_SLOTS.map((t) => (
               <button
                 key={t}
                 type="button"
+                aria-pressed={slot === t}
                 onClick={() => setSlot(t)}
                 className={`numeral rounded-lg border px-1 py-2.5 text-center text-xs font-semibold transition-all ${
                   slot === t
@@ -185,7 +207,10 @@ export default function BookingForm() {
       </div>
 
       {state === "error" && (
-        <p className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+        >
           {msg}
         </p>
       )}

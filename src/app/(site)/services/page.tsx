@@ -1,12 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import LegalIcon from "@/components/LegalIcon";
 import { METHOD, PRACTICE_AREAS, SITE } from "@/lib/content";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "مجالات الممارسة القانونية",
   description:
     "مجالات اختصاص مكتب الأستاذة المحامية عبير واعر: مدني، عقاري، تجاري، أحوال شخصية، جناحي، جنائي، تحرير العقود، وتحرير النظام الأساسي للشركات.",
+  alternates: { canonical: "/services" },
 };
 
 export default function ServicesPage() {
@@ -144,7 +146,7 @@ export default function ServicesPage() {
                 key={m.n}
                 className="card-lift rounded-2xl border border-ink/10 bg-white/80 p-6"
               >
-                <span className="numeral font-display text-2xl italic text-gold">
+                <span className="numeral font-display text-2xl italic text-gold-deep">
                   {m.n}
                 </span>
                 <h3 className="mt-3 font-bold text-wine">{m.title}</h3>

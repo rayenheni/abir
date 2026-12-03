@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>الأستاذة عبير واعر</title>
+  <rect width="48" height="48" rx="11" fill="#1a080e"/>
+  <circle cx="24" cy="24" r="20.8" stroke="#c59f58" stroke-width="2.3"/>
+  <g transform="translate(24 23.5) scale(1.15) translate(-24 -23)" stroke="#c59f58" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 10v26M14 36h20M24 14l-9 4m9-4l9 4" stroke-width="2.4"/>
+    <path d="M11 19a4.5 4.5 0 0 0 8 0M29 19a4.5 4.5 0 0 0 8 0" stroke-width="2.2"/>
+    <path d="M15 19l-2.6 5.4a3.2 3.2 0 0 0 5.2 0L15 19zM33 19l-2.6 5.4a3.2 3.2 0 0 0 5.2 0L33 19z" stroke-width="1.8" fill="#c59f58" fill-opacity=".28"/>
+    <circle cx="24" cy="10" r="2" fill="#c59f58" stroke="none"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
+import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { blogPosts } from "@/db/schema";
+import type { Metadata } from "next";
 import {
   METHOD,
   PILLARS,
@@ -10,11 +10,23 @@ import {
   STATS,
   WHY_US,
 } from "@/lib/content";
+import { legalServiceJsonLd } from "@/lib/seo";
+import portrait from "@/assets/lawyer-portrait.jpg";
+import cabinet from "@/assets/hero-cabinet.jpg";
+import JsonLd from "@/components/JsonLd";
 import StatCounter from "@/components/StatCounter";
-import BlogCard from "@/components/BlogCard";
+import LatestPosts, { LatestPostsSkeleton } from "@/components/LatestPosts";
 import LegalIcon from "@/components/LegalIcon";
 
+// The blog preview reads the database on every request.
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const PORTRAIT_SIZES =
+  "(min-width: 1024px) 520px, (min-width: 480px) 420px, calc(100vw - 36px)";
 
 const DECISION_STEPS = [
   {
@@ -34,25 +46,28 @@ const DECISION_STEPS = [
   },
 ];
 
-export default async function HomePage() {
-  const latest = await db
-    .select()
-    .from(blogPosts)
-    .where(eq(blogPosts.published, true))
-    .orderBy(desc(blogPosts.publishedAt))
-    .limit(4);
-
+export default function HomePage() {
   return (
     <>
+      <JsonLd data={legalServiceJsonLd()} />
+
       {/* ================= Hero ================= */}
       <section className="on-dark relative flex min-h-[94svh] items-center overflow-hidden bg-wine-deep">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero.jpg"
+        {/* Office photo behind the copy; the veil keeps the text readable. It is
+            decorative and low priority, so the portrait card (the LCP image)
+            and the fonts are fetched first. To use a real photo of the office,
+            replace src/assets/hero-cabinet.jpg: keep it dark, with the detail on
+            the right (the copy sits there), and re-check the text contrast. */}
+        <Image
+          src={cabinet}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover"
+          fill
+          loading="eager"
+          fetchPriority="low"
+          sizes="100vw"
+          className="hero-backdrop object-cover"
         />
-        <div className="hero-veil absolute inset-0" />
+        <div className="hero-veil absolute inset-0" aria-hidden="true" />
 
         <div className="relative mx-auto grid w-full max-w-[1360px] items-center gap-12 px-[clamp(18px,4.2vw,56px)] pb-24 pt-36 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pt-40">
           {/* Text column */}
@@ -65,9 +80,13 @@ export default async function HomePage() {
             </div>
 
             <h1 className="rise rise-1 mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.3] text-on-wine sm:text-5xl lg:text-[3.3rem] lg:leading-[1.24]">
-              نصيغ الرصانة لنحمي الحقوق.
+              {SITE.slogan}.
               <span className="mt-3 block font-display text-2xl font-normal italic text-gold-soft sm:text-3xl">
-                دقة في التحرير، متانة في المرافعة، وخبرة راسخة منذ 2010
+                وهذا ما نقدّمه:{" "}
+                {/* each phrase stays on one line, so wrapping only happens between them */}
+                <span className="whitespace-nowrap">دقة في التحرير،</span>{" "}
+                <span className="whitespace-nowrap">ومتانة في المرافعة،</span>{" "}
+                <span className="whitespace-nowrap">وخبرة راسخة منذ 2010</span>
               </span>
             </h1>
 
@@ -95,7 +114,7 @@ export default async function HomePage() {
 
             {/* Core domains quick strip */}
             <div className="rise rise-4 mt-12 max-w-4xl">
-              <p className="mb-3 text-[11px] font-semibold tracking-wider text-gold/85">
+              <p className="mb-3 text-[11px] font-semibold tracking-wider text-gold-soft">
                 مجالات الاختصاص الرئيسية:
               </p>
               <div className="flex flex-wrap gap-2.5">
@@ -124,10 +143,13 @@ export default async function HomePage() {
               aria-hidden="true"
             />
             <div className="relative overflow-hidden rounded-3xl border border-gold/30 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/lawyer-portrait.jpg"
+              <Image
+                src={portrait}
                 alt={SITE.lawyerTitleAr}
+                placeholder="blur"
+                preload
+                fetchPriority="high"
+                sizes={PORTRAIT_SIZES}
                 className="aspect-[4/5] w-full object-cover object-top"
               />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-wine-deep/90 to-transparent" />
@@ -142,7 +164,7 @@ export default async function HomePage() {
             </div>
 
             {/* floating badge */}
-            <div className="glass-dark absolute -top-5 -end-3 rounded-2xl px-5 py-3 text-center shadow-lg sm:-end-6">
+            <div className="absolute -top-5 -end-3 rounded-2xl border border-gold/35 bg-wine-deep/85 px-5 py-3 text-center shadow-lg backdrop-blur-md sm:-end-6">
               <p className="numeral font-display text-3xl font-bold leading-none text-gold">
                 16+
               </p>
@@ -175,7 +197,7 @@ export default async function HomePage() {
               <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-gold-deep transition-all duration-300 group-hover:bg-gold group-hover:text-wine-deep">
                 <LegalIcon name={p.icon} className="h-5 w-5" />
               </span>
-              <h3 className="text-[15px] font-bold text-wine">{p.title}</h3>
+              <h2 className="text-[15px] font-bold text-wine">{p.title}</h2>
               <p className="mt-2 text-[13px] leading-7 text-ink-soft">
                 {p.text}
               </p>
@@ -324,9 +346,12 @@ export default async function HomePage() {
                 key={w.n}
                 className="card-lift group relative overflow-hidden rounded-2xl border border-ink/10 bg-white/80 p-7"
               >
-                <span className="numeral font-display text-4xl italic text-gold/35 transition-colors duration-300 group-hover:text-gold">
-                  {w.n}
-                </span>
+                {/* decorative watermark: generated by CSS, so it is not page text */}
+                <span
+                  aria-hidden="true"
+                  data-n={w.n}
+                  className="numeral font-display text-4xl italic text-gold/35 transition-colors duration-300 before:content-[attr(data-n)] group-hover:text-gold"
+                />
                 <h3 className="mt-5 text-lg font-bold text-wine">{w.title}</h3>
                 <p className="mt-3 text-[13px] leading-7 text-ink-soft">
                   {w.text}
@@ -386,18 +411,9 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          {latest.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <BlogCard post={latest[0]} featured />
-              {latest.slice(1, 3).map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-2xl border border-dashed border-ink/20 bg-white/50 p-10 text-center text-sm text-ink-faint">
-              جارٍ تجهيز المواد القانونية…
-            </p>
-          )}
+          <Suspense fallback={<LatestPostsSkeleton />}>
+            <LatestPosts />
+          </Suspense>
         </div>
       </section>
 

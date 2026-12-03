@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Seed script: populates the blog with curated legal articles authored by
  * الأستاذة عبير واعر across all her core domains, plus sample inquiries and appointments.
@@ -252,7 +251,7 @@ const posts: Seed[] = [
     title:
       "شرط التحكيم في العقود التجارية: خمسة ضوابط في الصياغة تحدّد أين وكيف يُحسم النزاع",
     excerpt:
-      "يُكتب شرط التحكيم عادةً في السطور الأخيرة من العقد على عجل، لكنه يصبح البند الأول والأهم لحظة نشوب الخلاف. كيف نصيغ شرط تحكيم سليمًا وقابلًا للتنفيذ؟",
+      "يُكتب شرط التحكيم عادةً في السطور الأخيرة من العقد على عجل، لكنه يصبح البند الأول والأهم لحظة نشوب الخلاف. كيف نصوغ شرط تحكيم سليمًا وقابلًا للتنفيذ؟",
     category: "تحكيم واستشارات",
     readMinutes: 6,
     image: P(34817076),

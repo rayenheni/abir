@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { blogPosts } from "@/db/schema";
@@ -8,10 +9,11 @@ import { SITE } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "المعرفة القانونية",
   description:
     "قراءات وتحليلات قانونية بقلم الأستاذة المحامية عبير واعر في القانون المدني، العقاري، التجاري، الأحوال الشخصية، القضايا الجناحية والجنائية، تحرير العقود، والنظام الأساسي للشركات.",
+  alternates: { canonical: "/blog" },
 };
 
 export default async function BlogPage() {

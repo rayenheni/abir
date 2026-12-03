@@ -5,8 +5,15 @@ import Footer from "@/components/Footer";
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      {/* Keyboard / screen-reader shortcut past the navigation; only visible when focused. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-wine-deep"
+      >
+        تخطّي إلى المحتوى الرئيسي
+      </a>
       <Header />
-      <main id="main" className="min-h-screen">
+      <main id="main" tabIndex={-1} className="min-h-screen outline-none">
         {children}
       </main>
       <Footer />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV, SITE } from "@/lib/content";
@@ -34,8 +34,13 @@ function LogoMark({ className = "" }: { className?: string }) {
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // The menu counts as open only for the page it was opened on, so navigating
+  // closes it automatically (no effect needed to reset it).
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -44,9 +49,43 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // While the mobile menu is open: Escape closes it, the page behind it does
+  // not scroll, and Tab stays inside the menu.
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+    if (!open) return;
+    const drawer = drawerRef.current;
+    const toggle = toggleRef.current;
+    const focusables = () => [
+      ...(toggle ? [toggle] : []),
+      ...Array.from(drawer?.querySelectorAll<HTMLElement>("a[href]") ?? []),
+    ];
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenPath(null);
+        toggle?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawer?.querySelector<HTMLElement>("a[href]")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   return (
     <>
@@ -82,6 +121,7 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`link-underline text-sm font-medium transition-colors ${
                     active
                       ? "text-gold"
@@ -102,10 +142,12 @@ export default function Header() {
               احجز موعدًا
             </Link>
             <button
+              ref={toggleRef}
               type="button"
               aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
               aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
+              aria-controls="mobile-menu"
+              onClick={() => setOpenPath(open ? null : pathname)}
               className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] rounded-full border border-on-wine/20 text-on-wine transition-colors hover:border-gold lg:hidden"
             >
               <span
@@ -125,13 +167,16 @@ export default function Header() {
 
       {/* Mobile drawer */}
       <div
+        id="mobile-menu"
+        ref={drawerRef}
+        inert={!open}
         className={`fixed inset-0 z-40 transition-opacity duration-500 lg:hidden ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <div
           className="absolute inset-0 bg-wine-deep/70 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
+          onClick={() => setOpenPath(null)}
         />
         <nav
           className={`absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-wine-deep px-8 pb-10 pt-28 transition-transform duration-500 ${
@@ -164,7 +209,7 @@ export default function Header() {
             <a href={`mailto:${SITE.email}`} className="block hover:text-gold">
               {SITE.email}
             </a>
-            <p className="serif-mark pt-2 text-gold-soft/80">{SITE.slogan}</p>
+            <p className="pt-2 text-gold-soft/80">{SITE.slogan}</p>
           </div>
         </nav>
       </div>
