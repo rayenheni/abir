@@ -7,14 +7,14 @@ import { SITE } from "@/lib/content";
 export const metadata: Metadata = {
   title: "تواصل معنا",
   description:
-    "تواصل مع مكتب الأستاذة المحامية عبير الواعر للمحاماة والاستشارات القانونية. اعرض مسألتك المدنية أو العقارية أو التجارية أو الشخصية أو الجزائية أو طلب تحرير عقد أو نظام أساسي للشركات.",
+    "تواصل مع مكتب الأستاذة المحامية عبير واعر للمحاماة والاستشارات القانونية. اعرض مسألتك المدنية أو العقارية أو التجارية أو الشخصية أو الجزائية أو طلب تحرير عقد أو نظام أساسي للشركات.",
   alternates: { canonical: "/contact" },
 };
 
 const FAQ = [
   {
     q: "كيف تتم دراسة الملف في الاستشارة الأولى؟",
-    a: "تطّلع الأستاذة عبير الواعر على وقائع مسألتك والوثائق المتوفرة لديك، وتقدّم لك تشخيصًا قانونيًا صريحًا يوضح مركزك القانوني، فرص النجاح، والمسار الإجرائي أو التعاقدي الأنسب.",
+    a: "تطّلع الأستاذة عبير واعر على وقائع مسألتك والوثائق المتوفرة لديك، وتقدّم لك تشخيصًا قانونيًا صريحًا يوضح مركزك القانوني، فرص النجاح، والمسار الإجرائي أو التعاقدي الأنسب.",
   },
   {
     q: "ما المدة المتوقعة للرد على الرسائل والاستفسارات؟",
@@ -31,11 +31,12 @@ export default function ContactPage() {
     <>
       <PageHero
         crumb="تواصل معنا"
-        title="تواصل معنا"
-        description="اعرض مسألتك وسيتواصل معك المكتب بسرّية مهنية تامة."
+        eyebrow="تواصل مع المكتب"
+        title="اعرض مسألتك القانونية… ودع التكييف والصياغة علينا."
+        description={`سجّل تفاصيل مسألتك أو طلبك التعاقدي، وسيتواصل معك ${SITE.firmNameAr} لتحديد المسار القانوني الأمثل بسرّية مهنية تامة.`}
       />
 
-      <section className="mx-auto max-w-[1180px] px-[clamp(18px,4.2vw,56px)] py-16 sm:py-20">
+      <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-20">
         <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
           {/* form */}
           <div className="rounded-3xl border border-ink/10 bg-white/70 p-7 shadow-[var(--shadow-card)] sm:p-10">
@@ -49,6 +50,7 @@ export default function ContactPage() {
           {/* info column */}
           <div className="space-y-5">
             <div className="on-dark relative overflow-hidden rounded-3xl bg-wine p-8">
+              <div className="pointer-events-none absolute -top-16 end-0 h-48 w-48 rounded-full bg-gold/15 blur-2xl" />
               <h3 className="relative text-lg font-bold text-on-wine">
                 بيانات التواصل المباشر
               </h3>
@@ -95,6 +97,29 @@ export default function ContactPage() {
               </a>
             </div>
 
+            {/* office card */}
+            <div className="relative overflow-hidden rounded-3xl border border-ink/10 bg-beige">
+              <div
+                className="flex h-56 items-center justify-center px-6"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(156,116,54,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(156,116,54,0.12) 1px, transparent 1px)",
+                  backgroundSize: "26px 26px",
+                }}
+              >
+                <div className="text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-wine font-display text-sm font-bold text-gold shadow-lg">
+                    ع.و
+                  </span>
+                  <p className="mt-3 text-xs font-bold text-wine">
+                    {SITE.firmNameAr}
+                  </p>
+                  <p className="mt-1 text-[11px] text-ink-faint">
+                    {SITE.address}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

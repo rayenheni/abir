@@ -1,6 +1,6 @@
 /**
  * Seed script: populates the blog with curated legal articles authored by
- * الأستاذة عبير الواعر across all her core domains, plus sample inquiries and appointments.
+ * الأستاذة عبير واعر across all her core domains, plus sample inquiries and appointments.
  * Run with: npx tsx src/db/seed.ts
  */
 import { sql } from "drizzle-orm";
@@ -279,7 +279,7 @@ const sampleInquiries = [
     phone: "+216 71 445 820",
     subject: "تحرير النظام الأساسي لشركة ذات مسؤولية محدودة واتفاقية شركاء",
     message:
-      "نعتزم تأسيس شركة بين ثلاثة شركاء بحصص متفاوتة مع وجود حصة عينية عقارية، ونرغب في تكليف الأستاذة عبير الواعر بتحرير النظام الأساسي واتفاقية الشركاء لضبط صلاحيات التسيير وآلية إحالة الحصص.",
+      "نعتزم تأسيس شركة بين ثلاثة شركاء بحصص متفاوتة مع وجود حصة عينية عقارية، ونرغب في تكليف الأستاذة عبير واعر بتحرير النظام الأساسي واتفاقية الشركاء لضبط صلاحيات التسيير وآلية إحالة الحصص.",
   },
   {
     name: "كريم المنصوري",
@@ -333,7 +333,7 @@ const sampleAppointments = [
 ];
 
 async function main() {
-  console.log("Seeding database for الأستاذة عبير الواعر…");
+  console.log("Seeding database for الأستاذة عبير واعر…");
 
   await db.execute(sql`truncate table ${blogPosts} restart identity`);
   await db.execute(sql`truncate table ${inquiries} restart identity`);
@@ -343,7 +343,7 @@ async function main() {
     posts.map((p) => ({
       ...p,
       publishedAt: new Date(p.publishedAt),
-      author: "الأستاذة عبير الواعر",
+      author: "الأستاذة عبير واعر",
     }))
   );
   console.log(`✓ inserted ${posts.length} blog posts`);

@@ -1,16 +1,10 @@
 import { desc, eq } from "drizzle-orm";
-import Link from "next/link";
 import { db } from "@/db";
 import { blogPosts, type BlogPost } from "@/db/schema";
-
-const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
+import BlogCard from "@/components/BlogCard";
 
 /**
- * Latest published articles for the home page, as a plain list of titles.
+ * Latest published articles for the home page.
  *
  * Rendered inside <Suspense>, so the page above it is sent to the browser
  * immediately instead of waiting for this database query. If the database is
@@ -31,46 +25,35 @@ export default async function LatestPosts() {
 
   if (latest.length === 0) {
     return (
-      <p className="border-y border-ink/15 py-8 text-sm text-ink-faint">
+      <p className="rounded-2xl border border-dashed border-ink/20 bg-white/50 p-10 text-center text-sm text-ink-faint">
         جارٍ تجهيز المواد القانونية…
       </p>
     );
   }
 
   return (
-    <ul>
-      {latest.map((post) => (
-        <li key={post.id} className="border-t border-ink/15 last:border-b">
-          <Link href={`/blog/${post.slug}`} className="group block py-6">
-            <p className="numeral flex flex-wrap items-center gap-x-3 text-xs text-ink-faint">
-              <span>{post.category}</span>
-              <time dateTime={new Date(post.publishedAt).toISOString()}>
-                {dateFmt.format(new Date(post.publishedAt))}
-              </time>
-            </p>
-            <h3 className="mt-2 text-xl font-bold leading-9 text-wine transition-colors group-hover:text-gold-deep">
-              {post.title}
-            </h3>
-          </Link>
-        </li>
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <BlogCard post={latest[0]} featured />
+      {latest.slice(1).map((post) => (
+        <BlogCard key={post.id} post={post} />
       ))}
-    </ul>
+    </div>
   );
 }
 
-/** Roughly the same footprint as the real list, so little jumps when it streams in. */
+/** Same footprint as the real cards, so nothing jumps when they stream in. */
 export function LatestPostsSkeleton() {
+  const block = "rounded-2xl border border-ink/10 bg-white/50";
   return (
-    <div className="animate-pulse motion-reduce:animate-none" aria-hidden="true">
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="h-[116px] border-t border-ink/15 last:border-b"
-        >
-          <div className="mt-7 h-3 w-40 rounded bg-ink/10" />
-          <div className="mt-4 h-5 w-4/5 rounded bg-ink/10" />
-        </div>
-      ))}
+    <div
+      className="grid animate-pulse gap-6 motion-reduce:animate-none md:grid-cols-2 lg:grid-cols-3"
+      aria-hidden="true"
+    >
+      <div
+        className={`${block} h-[420px] lg:col-span-2 lg:row-span-2 lg:h-[560px]`}
+      />
+      <div className={`${block} h-[260px]`} />
+      <div className={`${block} h-[260px]`} />
     </div>
   );
 }

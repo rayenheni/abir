@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       title,
       excerpt,
       category,
-      author: "الأستاذة عبير الواعر",
+      author: "الأستاذة عبير واعر",
       readMinutes,
       image: image || null,
       content,

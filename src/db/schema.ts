@@ -13,7 +13,7 @@ export const blogPosts = pgTable("blog_posts", {
   title: text("title").notNull(),
   excerpt: text("excerpt").notNull(),
   category: text("category").notNull(),
-  author: text("author").notNull().default("الأستاذة عبير الواعر"),
+  author: text("author").notNull().default("الأستاذة عبير واعر"),
   readMinutes: integer("read_minutes").notNull().default(6),
   published: boolean("published").notNull().default(true),
   image: text("image"),

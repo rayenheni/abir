@@ -145,7 +145,7 @@ export default async function BlogPostPage({
 
         {/* author card */}
         <div className="mt-12 flex flex-wrap items-center gap-5 rounded-3xl border border-ink/10 bg-white/80 p-7 shadow-[var(--shadow-card)]">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-wine text-2xl font-bold text-gold">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-wine font-display text-2xl font-bold text-gold">
             ع.و
           </div>
           <div className="min-w-0 flex-1">

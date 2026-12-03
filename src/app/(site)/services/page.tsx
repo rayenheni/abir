@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import OpenOnHash from "@/components/OpenOnHash";
-import Arrow from "@/components/Arrow";
-import { PRACTICE_AREAS, SITE } from "@/lib/content";
-import { BTN_GOLD, WRAP } from "@/lib/ui";
+import LegalIcon from "@/components/LegalIcon";
+import { METHOD, PRACTICE_AREAS, SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "مجالات الممارسة القانونية",
   description:
-    "مجالات اختصاص مكتب الأستاذة المحامية عبير الواعر: مدني، عقاري، تجاري، أحوال شخصية، جناحي، جنائي، تحرير العقود، وتحرير النظام الأساسي للشركات.",
+    "مجالات اختصاص مكتب الأستاذة المحامية عبير واعر: مدني، عقاري، تجاري، أحوال شخصية، جناحي، جنائي، تحرير العقود، وتحرير النظام الأساسي للشركات.",
   alternates: { canonical: "/services" },
 };
 
@@ -18,80 +16,164 @@ export default function ServicesPage() {
     <>
       <PageHero
         crumb="مجالات الممارسة"
-        title="مجالات الممارسة"
-        description="من التقاضي إلى تحرير العقود وتأسيس الشركات."
+        eyebrow="اختصاصات المكتب · منذ 2010"
+        title="عشرة مجالات ممارسة متخصصة، ومرتكزها الأساسي: حماية مركزك القانوني."
+        description={`يقدّم ${SITE.firmNameAr} خدمات التقاضي والاستشارة والتحرير القانوني في المواد المدنية، العقارية، التجارية، الشخصية، الجناحية، الجنائية، وصياغة العقود والأنظمة الأساسية للشركات.`}
       />
-      <OpenOnHash />
 
-      <section className={`${WRAP} py-16 sm:py-24`}>
-        {/* Each area is collapsed to its title and one line; the details open
-            on demand (and when the URL points at one, e.g. /services#civil). */}
-        <div className="mx-auto max-w-4xl border-b border-ink/15">
-          {PRACTICE_AREAS.map((area) => (
-            <details
+      {/* quick jump strip */}
+      <section className="sticky top-[73px] z-30 border-b border-ink/10 bg-cream/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-[clamp(18px,4.2vw,56px)] py-4">
+          <span className="shrink-0 text-xs font-bold text-wine">
+            انتقل إلى الاختصاص:
+          </span>
+          <div className="flex items-center gap-2">
+            {PRACTICE_AREAS.map((a) => (
+              <a
+                key={a.id}
+                href={`#${a.id}`}
+                className="shrink-0 rounded-full border border-ink/15 bg-white/85 px-4 py-1.5 text-xs font-semibold text-ink-soft transition-all hover:border-gold hover:bg-gold hover:text-wine-deep"
+              >
+                {a.shortBadge}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* areas */}
+      <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-20">
+        <div className="space-y-7">
+          {PRACTICE_AREAS.map((area, i) => (
+            <article
               key={area.id}
               id={area.id}
-              className="group scroll-mt-28 border-t border-ink/15"
+              className="scroll-mt-36 overflow-hidden rounded-3xl border border-ink/10 bg-white/75 shadow-[var(--shadow-card)] transition-colors duration-500 hover:border-gold/55"
             >
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-7 [&::-webkit-details-marker]:hidden">
-                <span>
-                  <span className="block text-xl font-bold leading-9 text-wine transition-colors group-hover:text-gold-deep">
-                    {area.title}
-                  </span>
-                  <span className="mt-1 block text-[15px] leading-8 text-ink-soft">
-                    {area.tagline}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="mt-1 text-2xl leading-none text-gold-deep transition-transform duration-300 group-open:rotate-45"
+              <div
+                className={`grid lg:grid-cols-[1.5fr_1fr] ${
+                  i % 2 === 1 ? "lg:[direction:ltr]" : ""
+                }`}
+              >
+                {/* main */}
+                <div
+                  className={`p-8 sm:p-10 ${
+                    i % 2 === 1 ? "lg:[direction:rtl]" : ""
+                  }`}
                 >
-                  +
-                </span>
-              </summary>
-
-              <div className="pb-10 pe-10">
-                <p className="max-w-3xl text-[15px] leading-8 text-ink-soft">
-                  {area.text}
-                </p>
-                <ul className="mt-6 grid max-w-3xl gap-x-10 gap-y-2 text-sm leading-7 text-ink-soft sm:grid-cols-2">
-                  {area.tags.map((tag) => (
-                    <li key={tag} className="flex gap-2">
-                      <span aria-hidden="true" className="text-gold-deep">
-                        –
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-wine text-gold shadow-inner">
+                        <LegalIcon name={area.icon} className="h-6 w-6" />
                       </span>
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/booking"
-                  className="link-underline mt-7 inline-block text-sm font-semibold text-gold-deep"
+                      <div>
+                        <span className="numeral text-xs font-semibold text-gold-deep">
+                          الاختصاص {String(i + 1).padStart(2, "0")} ·{" "}
+                          {area.shortBadge}
+                        </span>
+                        <h2 className="mt-0.5 text-2xl font-bold text-wine">
+                          {area.title}
+                        </h2>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="mt-5 text-sm font-semibold text-gold-deep">
+                    {area.tagline}
+                  </p>
+                  <p className="mt-3 max-w-2xl text-[15px] leading-8 text-ink-soft">
+                    {area.text}
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-5">
+                    <Link
+                      href="/booking"
+                      className="rounded-full bg-wine px-6 py-2.5 text-xs font-bold text-on-wine transition-colors hover:bg-wine-soft"
+                    >
+                      احجز استشارة في هذا المجال
+                    </Link>
+                    <Link
+                      href="/contact"
+                      className="link-underline inline-flex items-center gap-2 text-sm font-semibold text-gold-deep"
+                    >
+                      ناقش تفاصيل مسألتك معنا <span>←</span>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* tags panel */}
+                <div
+                  className={`on-dark relative flex flex-col justify-center gap-3.5 bg-wine p-8 sm:p-10 ${
+                    i % 2 === 1 ? "lg:[direction:rtl]" : ""
+                  }`}
                 >
-                  احجز استشارة في هذا المجال <Arrow />
-                </Link>
+                  <div className="pointer-events-none absolute -top-16 end-0 h-48 w-48 rounded-full bg-gold/10 blur-2xl" />
+                  <p className="text-xs font-semibold tracking-wide text-gold">
+                    نطاق التدخل والتمثيل القانوني:
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {area.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-on-wine/20 bg-on-wine/5 px-4 py-2 text-xs font-medium text-on-wine/90"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </details>
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="border-t border-ink/10 bg-beige/50">
-        <div
-          className={`${WRAP} flex flex-col items-start justify-between gap-8 py-16 sm:flex-row sm:items-center`}
-        >
-          <div>
-            <h2 className="text-2xl font-bold text-wine">
-              هل تجمع مسألتك أكثر من مجال؟
+      {/* method */}
+      <section className="border-t border-ink/8 bg-beige/50 py-24">
+        <div className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)]">
+          <div className="mb-14 max-w-xl">
+            <p className="section-eyebrow">آلية عملنا</p>
+            <h2 className="mt-4 text-3xl font-bold leading-[1.4] text-wine">
+              منهجية من خمس مراحل نطبقها بصرامة في كل ملف وعقد.
             </h2>
-            <p className="mt-2 text-[15px] leading-8 text-ink-soft">
-              اعرض ملفك على الأستاذة {SITE.nameAr} لتحديد المسار الأنسب.
+            <p className="mt-4 text-sm leading-7 text-ink-soft">
+              تبقى على اطلاع دائم بالمرحلة التي وصل إليها ملفك في كل وقت.
             </p>
           </div>
-          <Link href="/booking" className={BTN_GOLD}>
-            احجز موعدًا
-          </Link>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {METHOD.map((m) => (
+              <div
+                key={m.n}
+                className="card-lift rounded-2xl border border-ink/10 bg-white/80 p-6"
+              >
+                <span className="numeral font-display text-2xl italic text-gold-deep">
+                  {m.n}
+                </span>
+                <h3 className="mt-3 font-bold text-wine">{m.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-ink-soft">
+                  {m.text}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <h2 className="text-balance text-3xl font-bold leading-[1.4] text-wine">
+          هل تتداخل مسألتك بين أكثر من فرع قانوني؟
+        </h2>
+        <p className="mt-4 text-[15px] leading-8 text-ink-soft">
+          كثير من القضايا تجمع بين شقٍّ مدني أو تجاري وشقٍّ عقاري أو جزائي أو
+          تعاقدي. اعرض ملفك على الأستاذة عبير واعر لبناء استراتيجية متكاملة.
+        </p>
+        <Link
+          href="/booking"
+          className="mt-8 inline-block rounded-full bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)]"
+        >
+          احجز موعدًا الآن
+        </Link>
       </section>
     </>
   );

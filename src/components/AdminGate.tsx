@@ -43,7 +43,7 @@ export default function AdminGate() {
           </div>
           <h1 className="mt-6 text-center text-xl font-bold">لوحة إدارة المكتب</h1>
           <p className="mt-2 text-center text-xs leading-6 text-on-wine-faint">
-            هذه الصفحة مخصصة لإدارة مكتب الأستاذة عبير الواعر فقط.
+            هذه الصفحة مخصصة لإدارة مكتب الأستاذة عبير واعر فقط.
           </p>
 
           <label htmlFor="admin-pass" className="mt-8 mb-2 block text-xs font-semibold text-gold-soft">
@@ -74,7 +74,7 @@ export default function AdminGate() {
           </button>
 
           <p className="mt-6 text-center text-[10px] text-on-wine-faint/70">
-            © مكتب الأستاذة عبير الواعر للمحاماة والاستشارات القانونية
+            © مكتب الأستاذة عبير واعر للمحاماة والاستشارات القانونية
           </p>
         </form>
       </div>
