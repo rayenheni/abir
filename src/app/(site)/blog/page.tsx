@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { blogPosts } from "@/db/schema";
@@ -8,10 +9,11 @@ import { SITE } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "المعرفة القانونية",
   description:
-    "قراءات وتحليلات قانونية بقلم الأستاذة المحامية عبير واعر في القانون المدني، العقاري، التجاري، الأحوال الشخصية، القضايا الجناحية والجنائية، تحرير العقود، والنظام الأساسي للشركات.",
+    "قراءات وتحليلات قانونية بقلم الأستاذة المحامية عبير الواعر في القانون المدني، العقاري، التجاري، الأحوال الشخصية، القضايا الجناحية والجنائية، تحرير العقود، والنظام الأساسي للشركات.",
+  alternates: { canonical: "/blog" },
 };
 
 export default async function BlogPage() {
@@ -25,7 +27,7 @@ export default async function BlogPage() {
     <>
       <PageHero
         crumb="المعرفة القانونية"
-        eyebrow="المعرفة القانونية · بقلم الأستاذة عبير واعر"
+        eyebrow="المعرفة القانونية · بقلم الأستاذة عبير الواعر"
         title="قراءات استباقية في القانون، لدرء النزاع قبل وقوعه."
         description="تحليلات رصينة، مستجدات تشريعية، وأدلة تطبيقية مستخلصة من خبرة المكتب منذ عام 2010؛ صيغت بلغة واضحة تخدم أصحاب الحقوق والمؤسسات والباحثين."
       />

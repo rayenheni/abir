@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const inputCls =
-  "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-sm text-ink placeholder:text-ink-faint/60 outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
+  "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-base text-ink placeholder:text-ink-faint/85 outline-none sm:text-sm transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
 
 export default function InquiryForm() {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const successRef = useRef<HTMLDivElement>(null);
+
+  // Move focus to the confirmation so screen-reader users hear it.
+  useEffect(() => {
+    if (state === "ok") successRef.current?.focus();
+  }, [state]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,7 +43,12 @@ export default function InquiryForm() {
 
   if (state === "ok") {
     return (
-      <div className="rounded-3xl border border-gold/40 bg-gold/10 p-10 text-center">
+      <div
+        ref={successRef}
+        tabIndex={-1}
+        role="status"
+        className="rounded-3xl border border-gold/40 bg-gold/10 p-10 text-center outline-none"
+      >
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold text-2xl text-wine-deep">
           ✓
         </span>
@@ -63,7 +74,7 @@ export default function InquiryForm() {
           <label htmlFor="inq-name" className="mb-2 block text-xs font-semibold text-wine">
             الاسم الكامل <span className="text-gold-deep">*</span>
           </label>
-          <input id="inq-name" name="name" required placeholder="اكتب اسمك" className={inputCls} />
+          <input id="inq-name" name="name" required autoComplete="name" placeholder="اكتب اسمك" className={inputCls} />
         </div>
         <div>
           <label htmlFor="inq-email" className="mb-2 block text-xs font-semibold text-wine">
@@ -74,6 +85,7 @@ export default function InquiryForm() {
             name="email"
             type="email"
             required
+            autoComplete="email"
             dir="ltr"
             placeholder="name@example.com"
             className={`${inputCls} text-left`}
@@ -89,6 +101,8 @@ export default function InquiryForm() {
           <input
             id="inq-phone"
             name="phone"
+            type="tel"
+            autoComplete="tel"
             dir="ltr"
             inputMode="tel"
             placeholder="+216 XX XXX XXX"
@@ -123,7 +137,10 @@ export default function InquiryForm() {
       </div>
 
       {state === "error" && (
-        <p className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+        >
           {msg}
         </p>
       )}

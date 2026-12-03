@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { renderBlogContent } from "@/lib/markdown";
 import { SITE } from "@/lib/content";
+import { OG_IMAGE, articleJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 
@@ -31,14 +33,30 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
-  if (!post) return { title: "المقال غير موجود" };
+  // Unpublished drafts must not leak their title through the metadata.
+  if (!post || !post.published) {
+    return { title: "المقال غير موجود", robots: { index: false, follow: false } };
+  }
+  const url = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: url },
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: "article",
+      url,
+      publishedTime: new Date(post.publishedAt).toISOString(),
+      authors: [post.author],
+      section: post.category,
+      images: post.image ? [{ url: post.image, alt: post.title }] : [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [post.image ?? OG_IMAGE.url],
     },
   };
 }
@@ -62,6 +80,8 @@ export default async function BlogPostPage({
 
   return (
     <>
+      <JsonLd data={articleJsonLd(post)} />
+
       {/* article hero */}
       <section className="on-dark relative overflow-hidden bg-wine-deep pb-16 pt-36 sm:pt-44">
         <div className="pointer-events-none absolute -top-24 end-[-8%] h-96 w-96 rounded-full bg-gold/10 blur-3xl" />
@@ -103,6 +123,7 @@ export default async function BlogPostPage({
             <img
               src={post.image}
               alt={post.title}
+              decoding="async"
               className="h-[280px] w-full object-cover sm:h-[400px]"
             />
           </div>
