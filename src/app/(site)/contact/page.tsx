@@ -1,17 +1,20 @@
+import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
+import LegalIcon from "@/components/LegalIcon";
 import InquiryForm from "@/components/forms/InquiryForm";
 import { SITE } from "@/lib/content";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "تواصل معنا",
   description:
-    "تواصل مع مكتب الأستاذة المحامية عبير واعر للمحاماة والاستشارات القانونية. اعرض مسألتك المدنية أو العقارية أو التجارية أو الشخصية أو الجزائية أو طلب تحرير عقد أو نظام أساسي للشركات.",
+    "تواصل مع مكتب الأستاذة المحامية عبير الواعر للمحاماة والاستشارات القانونية. اعرض مسألتك المدنية أو العقارية أو التجارية أو الشخصية أو الجزائية أو طلب تحرير عقد أو نظام أساسي للشركات.",
+  alternates: { canonical: "/contact" },
 };
 
 const FAQ = [
   {
     q: "كيف تتم دراسة الملف في الاستشارة الأولى؟",
-    a: "تطّلع الأستاذة عبير واعر على وقائع مسألتك والوثائق المتوفرة لديك، وتقدّم لك تشخيصًا قانونيًا صريحًا يوضح مركزك القانوني، فرص النجاح، والمسار الإجرائي أو التعاقدي الأنسب.",
+    a: "تطّلع الأستاذة عبير الواعر على وقائع مسألتك والوثائق المتوفرة لديك، وتقدّم لك تشخيصًا قانونيًا صريحًا يوضح مركزك القانوني، فرص النجاح، والمسار الإجرائي أو التعاقدي الأنسب.",
   },
   {
     q: "ما المدة المتوقعة للرد على الرسائل والاستفسارات؟",
@@ -53,7 +56,7 @@ export default function ContactPage() {
               </h3>
               <ul className="relative mt-6 space-y-5 text-sm">
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 text-gold">☎</span>
+                  <LegalIcon name="phone" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
                   <a
                     href={SITE.phoneHref}
                     dir="ltr"
@@ -63,7 +66,7 @@ export default function ContactPage() {
                   </a>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 text-gold">✉</span>
+                  <LegalIcon name="mail" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
                   <a
                     href={`mailto:${SITE.email}`}
                     className="text-on-wine transition-colors hover:text-gold"
@@ -72,13 +75,13 @@ export default function ContactPage() {
                   </a>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 text-gold">📍</span>
+                  <LegalIcon name="pin" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
                   <span className="leading-7 text-on-wine/90">
                     {SITE.address}
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="mt-0.5 text-gold">🕘</span>
+                  <LegalIcon name="clock" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
                   <span className="leading-6 text-on-wine/90">
                     {SITE.hours}
                   </span>

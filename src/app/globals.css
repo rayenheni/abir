@@ -5,7 +5,8 @@
   --color-wine-deep: #1a080e;
   --color-wine-soft: #432029;
   --color-gold: #c59f58;
-  --color-gold-deep: #9c7436;
+  /* deepened from #9c7436 so small gold text passes WCAG AA (4.5:1) on cream and beige */
+  --color-gold-deep: #876027;
   --color-gold-soft: #dcc79b;
   --color-cream: #f8f3ea;
   --color-beige: #efe7da;
@@ -89,20 +90,60 @@ body {
   transform: scaleX(1);
 }
 
-/* hero vignette */
+/* Hero backdrop: a dark office interior (bookcases, brass lamp, scales, leather
+   armchair). The picture is busy on its right and calm and dark on its left. */
+.hero-backdrop {
+  /* Stacked layout: only a narrow slice of the landscape picture fits, so take
+     the busy right-hand side (bookcase) rather than the empty panelling. */
+  object-position: 100% 50%;
+}
+@media (min-width: 1024px) {
+  /* Two columns: the busy right-hand side sits behind the copy, the calm
+     panelling behind the portrait card (on the left in RTL). Zooming from the
+     bottom-right corner moves the brass lamp into the free gap between the card
+     and the headline instead of leaving it behind a paragraph. */
+  .hero-backdrop {
+    object-position: 100% 100%;
+    transform-origin: 100% 100%;
+    transform: scale(1.25);
+  }
+}
+
+/* Windows high-contrast mode strips the gradient veil but would keep the photo,
+   leaving system-coloured text on a picture. Drop the photo there. */
+@media (forced-colors: active) {
+  .hero-backdrop {
+    display: none;
+  }
+}
+
+/* Wine veil over the photo: heaviest on the right where the copy sits (RTL),
+   easing off over the calm side. The strengths were tuned by measuring the
+   contrast of every line of text against the rendered pixels (WCAG AA: 4.5:1,
+   or 3:1 for large text). */
 .hero-veil {
   background:
-    radial-gradient(
-      120% 90% at 85% 10%,
-      rgba(197, 159, 88, 0.16) 0%,
-      transparent 55%
-    ),
+    /* scrim under the transparent header */
+    linear-gradient(to bottom, rgba(26, 8, 14, 0.8), transparent 190px),
+    /* heaviest behind the text, lighter toward the portrait card */
     linear-gradient(
-      100deg,
-      rgba(26, 8, 14, 0.96) 30%,
-      rgba(26, 8, 14, 0.72) 62%,
-      rgba(26, 8, 14, 0.35) 100%
-    );
+      to left,
+      rgba(26, 8, 14, 0.46) 0%,
+      rgba(26, 8, 14, 0.38) 50%,
+      rgba(26, 8, 14, 0.22) 100%
+    ),
+    /* settles into the dark base before the next section */
+    linear-gradient(to top, rgba(26, 8, 14, 0.85), transparent 200px);
+}
+
+/* Stacked layout (tablet and phone): text runs full width, so the veil is even. */
+@media (max-width: 1023.98px) {
+  .hero-veil {
+    background:
+      linear-gradient(to bottom, rgba(26, 8, 14, 0.8), transparent 190px),
+      linear-gradient(rgba(26, 8, 14, 0.4), rgba(26, 8, 14, 0.5)),
+      linear-gradient(to top, rgba(26, 8, 14, 0.85), transparent 200px);
+  }
 }
 
 /* subtle grain texture via gradient */
@@ -151,6 +192,41 @@ body {
 .rise-2 { animation-delay: 0.18s; }
 .rise-3 { animation-delay: 0.3s; }
 .rise-4 { animation-delay: 0.42s; }
+
+/* ---------- accessibility ---------- */
+
+/* Clear keyboard focus everywhere: deep gold on light surfaces, bright gold on
+   dark ones. In the base layer so a utility like `outline-none` (form fields
+   draw their own focus ring) can still override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+/* Respect the "reduce motion" setting of the visitor's device. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise {
+    animation: none;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 /* scrollbar */
 ::-webkit-scrollbar {

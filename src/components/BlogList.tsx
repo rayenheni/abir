@@ -52,7 +52,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث في القراءات القانونية…"
               aria-label="ابحث في القراءات القانونية"
-              className="w-full rounded-full border border-ink/15 bg-white/85 py-2.5 pe-4 ps-10 text-xs text-ink outline-none transition-all placeholder:text-ink-faint/65 focus:border-gold focus:ring-2 focus:ring-gold/25"
+              className="w-full rounded-full border border-ink/15 bg-white/85 py-2.5 pe-4 ps-10 text-base text-ink outline-none transition-all placeholder:text-ink-faint/85 sm:text-xs focus:border-gold focus:ring-2 focus:ring-gold/25"
             />
             <svg
               viewBox="0 0 24 24"
@@ -161,6 +161,8 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
                     <img
                       src={featured.image}
                       alt={featured.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   ) : (

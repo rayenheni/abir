@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { desc } from "drizzle-orm";
@@ -10,6 +11,11 @@ import StatusButtons from "@/components/StatusButtons";
 import AdminBlogComposer from "@/components/AdminBlogComposer";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "لوحة الإدارة",
+  robots: { index: false, follow: false },
+};
 
 const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
   dateStyle: "medium",
