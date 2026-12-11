@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { SiteLocale } from "@/lib/i18n";
 
 export default function StatCounter({
   value,
   suffix = "",
   duration = 1800,
+  locale = "ar",
 }: {
   value: number;
   suffix?: string;
   duration?: number;
+  locale?: SiteLocale;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(0);
   const started = useRef(false);
+  const numLocale = locale === "fr" ? "fr-FR" : "en-US";
 
   useEffect(() => {
     const el = ref.current;
@@ -24,8 +28,6 @@ export default function StatCounter({
         if (entry.isIntersecting && !started.current) {
           started.current = true;
           io.disconnect();
-          // Visitors who asked their device for reduced motion get the final
-          // number straight away instead of a count-up.
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             setDisplay(value);
             return;
@@ -40,7 +42,7 @@ export default function StatCounter({
           requestAnimationFrame(tick);
         }
       },
-      { threshold: 0.4 },
+      { threshold: 0.4 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -48,13 +50,12 @@ export default function StatCounter({
 
   return (
     <span ref={ref} className="numeral">
-      {/* Screen readers get the real figure; the animated one is only visual. */}
       <span className="sr-only">
-        {value.toLocaleString("en-US")}
+        {value.toLocaleString(numLocale)}
         {suffix}
       </span>
       <span aria-hidden="true">
-        {display.toLocaleString("en-US")}
+        {display.toLocaleString(numLocale)}
         {suffix}
       </span>
     </span>

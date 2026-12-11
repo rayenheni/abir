@@ -1,19 +1,25 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
 
 export default function PageHero({
   eyebrow,
   title,
   description,
   crumb,
+  locale = "ar",
   children,
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   crumb?: string;
+  locale?: SiteLocale;
   children?: ReactNode;
 }) {
+  const dict = getDictionary(locale);
+  const homeLabel = dict.nav.items[0]?.label ?? "Home";
+
   return (
     <section className="on-dark relative overflow-hidden bg-wine-deep pb-20 pt-36 sm:pb-24 sm:pt-44">
       {/* decorative */}
@@ -34,10 +40,13 @@ export default function PageHero({
       <div className="relative mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)]">
         {crumb && (
           <nav className="rise mb-6 flex items-center gap-2 text-xs text-on-wine-faint">
-            <Link href="/" className="transition-colors hover:text-gold">
-              الرئيسية
+            <Link
+              href={localeHref(locale, "/")}
+              className="transition-colors hover:text-gold"
+            >
+              {homeLabel}
             </Link>
-            <span className="text-gold/60">‹</span>
+            <span className="text-gold/60">{locale === "ar" ? "‹" : "›"}</span>
             <span className="text-gold-soft">{crumb}</span>
           </nav>
         )}

@@ -1,41 +1,32 @@
-import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { blogPosts, type BlogPost } from "@/db/schema";
 import BlogCard from "@/components/BlogCard";
+import { getPublishedArticles } from "@/lib/articles";
+import { getDictionary, type SiteLocale } from "@/lib/i18n";
 
 /**
  * Latest published articles for the home page.
- *
- * Rendered inside <Suspense>, so the page above it is sent to the browser
- * immediately instead of waiting for this database query. If the database is
- * unreachable the home page keeps working and shows a placeholder instead.
+ * Rendered inside <Suspense> so above-the-fold content streams immediately.
  */
-export default async function LatestPosts() {
-  let latest: BlogPost[] = [];
-  try {
-    latest = await db
-      .select()
-      .from(blogPosts)
-      .where(eq(blogPosts.published, true))
-      .orderBy(desc(blogPosts.publishedAt))
-      .limit(3);
-  } catch (error) {
-    console.error("[home] could not load the latest posts:", error);
-  }
+export default async function LatestPosts({
+  locale = "ar",
+}: {
+  locale?: SiteLocale;
+}) {
+  const dict = getDictionary(locale);
+  const latest = await getPublishedArticles(locale, 3);
 
   if (latest.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-ink/20 bg-white/50 p-10 text-center text-sm text-ink-faint">
-        جارٍ تجهيز المواد القانونية…
+        {dict.blog.emptyPlaceholder}
       </p>
     );
   }
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      <BlogCard post={latest[0]} featured />
+      <BlogCard post={latest[0]} featured locale={locale} />
       {latest.slice(1).map((post) => (
-        <BlogCard key={post.id} post={post} />
+        <BlogCard key={post.id} post={post} locale={locale} />
       ))}
     </div>
   );

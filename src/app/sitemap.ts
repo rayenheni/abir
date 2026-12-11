@@ -1,10 +1,8 @@
 import type { MetadataRoute } from "next";
-import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { blogPosts } from "@/db/schema";
+import { getPublishedArticles } from "@/lib/articles";
 import { getSiteUrl } from "@/lib/site";
 
-// Lists the published articles, so it reads the database on every request.
+// Lists the published articles dynamically.
 export const dynamic = "force-dynamic";
 
 const PAGES: {
@@ -29,30 +27,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: page.priority,
   }));
 
-  let posts: { slug: string; publishedAt: Date }[] = [];
-  try {
-    posts = await db
-      .select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt })
-      .from(blogPosts)
-      .where(eq(blogPosts.published, true))
-      .orderBy(desc(blogPosts.publishedAt));
-  } catch (error) {
-    // Still serve the static pages if the database is unreachable.
-    console.error("[sitemap] could not load the articles:", error);
-  }
+  const posts = await getPublishedArticles("ar");
 
   return [
     ...pages,
-    ...["fr", "en"].flatMap((locale) => PAGES.map((page) => ({
-      url: `${base}/${locale}${page.path}`,
-      changeFrequency: page.changeFrequency,
-      priority: page.priority,
-    }))),
-    ...posts.map((post) => ({
-      url: `${base}/blog/${post.slug}`,
-      lastModified: post.publishedAt,
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    })),
+    ...["fr", "en"].flatMap((locale) =>
+      PAGES.map((page) => ({
+        url: `${base}/${locale}${page.path}`,
+        changeFrequency: page.changeFrequency,
+        priority: page.priority,
+      }))
+    ),
+    ...posts.flatMap((post) => [
+      {
+        url: `${base}/blog/${post.slug}`,
+        lastModified: post.publishedAt,
+        changeFrequency: "yearly" as const,
+        priority: 0.6,
+      },
+      {
+        url: `${base}/fr/blog/${post.slug}`,
+        lastModified: post.publishedAt,
+        changeFrequency: "yearly" as const,
+        priority: 0.6,
+      },
+      {
+        url: `${base}/en/blog/${post.slug}`,
+        lastModified: post.publishedAt,
+        changeFrequency: "yearly" as const,
+        priority: 0.6,
+      },
+    ]),
   ];
 }

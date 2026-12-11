@@ -6,57 +6,66 @@ import type { ReactNode } from "react";
 import "@fontsource/tajawal/400.css";
 import "@fontsource/tajawal/500.css";
 import "@fontsource/tajawal/700.css";
+import "@fontsource/plus-jakarta-sans/400.css";
+import "@fontsource/plus-jakarta-sans/500.css";
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/600-italic.css";
+import "@fontsource/cormorant-garamond/700.css";
 import "./globals.css";
 import { SITE } from "@/lib/content";
+import { getDictionary, normalizeLocale } from "@/lib/i18n";
 import { OG_IMAGE } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 
-const TITLE = `${SITE.firmNameAr} | ${SITE.slogan}`;
-const DESCRIPTION =
-  "مكتب الأستاذة المحامية عبير الواعر للمحاماة والاستشارات القانونية — خبرة راسخة منذ عام 2010 في القضايا المدنية، العقارية، التجارية، الأحوال الشخصية، الجناحية، الجنائية، تحرير العقود، والنظام الأساسي للشركات.";
+export async function generateMetadata(): Promise<Metadata> {
+  const rawLocale = (await headers()).get("x-site-locale");
+  const language = normalizeLocale(rawLocale);
+  const dict = getDictionary(language);
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  applicationName: SITE.firmNameAr,
-  title: {
-    default: TITLE,
-    template: "%s | الأستاذة عبير الواعر للمحاماة والاستشارات القانونية",
-  },
-  description: DESCRIPTION,
-  keywords: [
-    "عبير الواعر",
-    "المحامية عبير الواعر",
-    "مكتب محاماة",
-    "استشارات قانونية",
-    "قانون مدني",
-    "قانون عقاري",
-    "قانون تجاري",
-    "أحوال شخصية",
-    "قضايا جناحية وجنائية",
-    "تحرير عقود",
-    "النظام الأساسي للشركات",
-  ],
-  authors: [{ name: SITE.lawyerTitleAr }],
-  // Stops iOS from turning stray digits (years, counters) into phone links;
-  // the real phone number is already an explicit tel: link.
-  formatDetection: { telephone: false },
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    type: "website",
-    // Facebook/WhatsApp expect language_TERRITORY; plain "ar" is not valid.
-    locale: "ar_AR",
-    siteName: SITE.firmNameAr,
-    url: "/",
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }],
-  },
-};
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    applicationName: dict.firm.firmName,
+    title: {
+      default: dict.home.metaTitle,
+      template: `%s | ${dict.firm.firmName}`,
+    },
+    description: dict.home.metaDescription,
+    keywords: [
+      "عبير الواعر",
+      "المحامية عبير الواعر",
+      "مكتب محاماة",
+      "استشارات قانونية",
+      "Maître Abir El Waer",
+      "Avocate Tunisie",
+      "Abir El Waer Law Firm",
+      "Legal Consultations",
+      "Corporate Bylaws",
+      "Contract Drafting",
+    ],
+    authors: [{ name: dict.firm.lawyerTitle }],
+    // Stops iOS from turning stray digits (years, counters) into phone links;
+    // the real phone number is already an explicit tel: link.
+    formatDetection: { telephone: false },
+    openGraph: {
+      title: dict.home.metaTitle,
+      description: dict.home.metaDescription,
+      type: "website",
+      locale: dict.ogLocale,
+      siteName: dict.firm.firmName,
+      url: language === "ar" ? "/" : `/${language}`,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: dict.home.metaTitle,
+      description: dict.home.metaDescription,
+      images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   // Colours the browser toolbar on phones to match the dark header.
@@ -65,11 +74,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = (await headers()).get("x-site-locale");
-  const language = locale === "fr" || locale === "en" ? locale : "ar";
+  const language = normalizeLocale(locale);
   // data-scroll-behavior: the site scrolls smoothly (see globals.css). This tells
   // Next to pause that during page transitions, so a new page opens at the top at once.
   return (
-    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} data-scroll-behavior="smooth">
+    <html
+      lang={language}
+      dir={language === "ar" ? "rtl" : "ltr"}
+      data-scroll-behavior="smooth"
+    >
       <body className="bg-cream text-ink antialiased">{children}</body>
     </html>
   );

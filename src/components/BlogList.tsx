@@ -2,28 +2,43 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { BlogPost } from "@/db/schema";
+import type { LocalizedBlogPost } from "@/lib/articles";
 import BlogCard from "@/components/BlogCard";
+import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
 
-const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
+function formatDate(date: Date | string, locale: SiteLocale) {
+  const intlLocale =
+    locale === "fr" ? "fr-FR" : locale === "en" ? "en-GB" : "ar-u-nu-latn";
+  return new Intl.DateTimeFormat(intlLocale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(date));
+}
 
-export default function BlogList({ posts }: { posts: BlogPost[] }) {
+export default function BlogList({
+  posts,
+  locale = "ar",
+}: {
+  posts: LocalizedBlogPost[];
+  locale?: SiteLocale;
+}) {
+  const dict = getDictionary(locale);
+  const allLabel = dict.blog.allCategory;
+  const arrow = locale === "ar" ? "←" : "→";
+
   const categories = useMemo(() => {
     const set = new Set(posts.map((p) => p.category));
-    return ["الكل", ...Array.from(set)];
-  }, [posts]);
+    return [allLabel, ...Array.from(set)];
+  }, [posts, allLabel]);
 
-  const [active, setActive] = useState("الكل");
+  const [active, setActive] = useState(allLabel);
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return posts.filter((p) => {
-      const matchCat = active === "الكل" || p.category === active;
+      const matchCat = active === allLabel || p.category === active;
       if (!matchCat) return false;
       if (!q) return true;
       return (
@@ -32,10 +47,14 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
         p.category.toLowerCase().includes(q)
       );
     });
-  }, [posts, active, query]);
+  }, [posts, active, allLabel, query]);
 
   const featured = filtered[0];
   const rest = filtered.slice(1);
+  const countUnit =
+    filtered.length === 1
+      ? dict.blog.browseUnitSingular
+      : dict.blog.browseUnitPlural;
 
   return (
     <div>
@@ -43,16 +62,16 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
       <div className="mb-12 space-y-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-xs font-semibold tracking-wide text-ink-faint">
-            تصفّح حسب مجال الاختصاص ({filtered.length} قراءة قانونية)
+            {dict.blog.browsePrefix} ({filtered.length} {countUnit})
           </p>
           <div className="relative w-full sm:w-80">
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="ابحث في القراءات القانونية…"
-              aria-label="ابحث في القراءات القانونية"
-              className="w-full rounded-full border border-ink/15 bg-white/85 py-2.5 pe-4 ps-10 text-base text-ink outline-none transition-all placeholder:text-ink-faint/85 sm:text-xs focus:border-gold focus:ring-2 focus:ring-gold/25"
+              placeholder={dict.blog.searchPlaceholder}
+              aria-label={dict.blog.searchAria}
+              className="w-full rounded-full border border-ink/15 bg-white/85 py-2.5 pe-4 ps-10 text-base text-ink outline-none transition-all placeholder:text-ink-faint/85 focus:border-gold focus:ring-2 focus:ring-gold/25 sm:text-xs"
             />
             <svg
               viewBox="0 0 24 24"
@@ -81,7 +100,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
               }`}
             >
               {cat}
-              {cat !== "الكل" && (
+              {cat !== allLabel && (
                 <span className="numeral ms-2 text-[10px] opacity-75">
                   {posts.filter((p) => p.category === cat).length}
                 </span>
@@ -94,39 +113,39 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-ink/20 bg-white/60 p-12 text-center">
           <p className="text-sm font-medium text-ink-soft">
-            لا توجد قراءات مطابقة لبحثك حاليًا.
+            {dict.blog.noResults}
           </p>
           <button
             type="button"
             onClick={() => {
-              setActive("الكل");
+              setActive(allLabel);
               setQuery("");
             }}
             className="mt-4 rounded-full border border-wine/25 px-5 py-2 text-xs font-semibold text-wine hover:border-gold hover:text-gold-deep"
           >
-            عرض جميع المواد
+            {dict.blog.resetFilters}
           </button>
         </div>
       ) : (
         <>
-          {/* Editorial Feature Card (omlawfirm.sa/blog style) */}
+          {/* Editorial Feature Card */}
           {featured && (
             <article className="card-lift group mb-10 overflow-hidden rounded-3xl border border-ink/12 bg-white/80 shadow-[var(--shadow-card)]">
               <Link
-                href={`/blog/${featured.slug}`}
+                href={localeHref(locale, `/blog/${featured.slug}`)}
                 className="grid lg:grid-cols-[1.15fr_1fr]"
               >
                 <div className="flex flex-col justify-between p-8 sm:p-11">
                   <div>
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-full bg-wine px-3.5 py-1 text-[11px] font-semibold text-gold-soft">
-                        قراءة قانونية مميزة
+                        {dict.blog.featuredBadge}
                       </span>
                       <span className="rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[11px] font-semibold text-gold-deep">
                         {featured.category}
                       </span>
                     </div>
-                    <h2 className="mt-5 text-2xl font-bold leading-[1.45] text-wine transition-colors group-hover:text-gold-deep sm:text-3xl">
+                    <h2 className="mt-5 text-2xl font-bold leading-snug text-wine transition-colors group-hover:text-gold-deep sm:text-3xl">
                       {featured.title}
                     </h2>
                     <p className="mt-4 text-[15px] leading-8 text-ink-soft">
@@ -141,15 +160,23 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
                       </span>
                       <span className="h-1 w-1 rounded-full bg-gold" />
                       <time dateTime={new Date(featured.publishedAt).toISOString()}>
-                        {dateFmt.format(new Date(featured.publishedAt))}
+                        {formatDate(featured.publishedAt, locale)}
                       </time>
                       <span className="h-1 w-1 rounded-full bg-gold" />
-                      <span>{featured.readMinutes} دقائق قراءة</span>
+                      <span>
+                        {featured.readMinutes} {dict.blog.minReadSuffix}
+                      </span>
                     </div>
                     <span className="inline-flex items-center gap-2 text-sm font-bold text-gold-deep">
-                      اقرأ التحليل
-                      <span className="transition-transform duration-300 group-hover:-translate-x-1.5">
-                        ←
+                      {dict.blog.readArticle}
+                      <span
+                        className={`transition-transform duration-300 ${
+                          locale === "ar"
+                            ? "group-hover:-translate-x-1.5"
+                            : "group-hover:translate-x-1.5"
+                        }`}
+                      >
+                        {arrow}
                       </span>
                     </span>
                   </div>
@@ -178,7 +205,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
           {rest.length > 0 && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {rest.map((post) => (
-                <BlogCard key={post.id} post={post} />
+                <BlogCard key={post.id} post={post} locale={locale} />
               ))}
             </div>
           )}

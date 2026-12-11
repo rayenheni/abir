@@ -1,26 +1,39 @@
 import Link from "next/link";
-import type { BlogPost } from "@/db/schema";
+import type { LocalizedBlogPost } from "@/lib/articles";
+import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
 
-const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
+function formatDate(date: Date | string, locale: SiteLocale) {
+  const intlLocale =
+    locale === "fr" ? "fr-FR" : locale === "en" ? "en-GB" : "ar-u-nu-latn";
+  return new Intl.DateTimeFormat(intlLocale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(date));
+}
 
 export default function BlogCard({
   post,
   featured = false,
+  locale = "ar",
 }: {
-  post: BlogPost;
+  post: LocalizedBlogPost;
   featured?: boolean;
+  locale?: SiteLocale;
 }) {
+  const dict = getDictionary(locale);
+  const arrow = locale === "ar" ? "←" : "→";
+
   return (
     <article
       className={`card-lift group overflow-hidden rounded-2xl border border-ink/10 bg-white/75 ${
         featured ? "lg:col-span-2 lg:row-span-2" : ""
       }`}
     >
-      <Link href={`/blog/${post.slug}`} className="flex h-full flex-col">
+      <Link
+        href={localeHref(locale, `/blog/${post.slug}`)}
+        className="flex h-full flex-col"
+      >
         <div
           className={`relative overflow-hidden ${
             featured ? "h-64 lg:h-[380px]" : "h-48"
@@ -47,14 +60,16 @@ export default function BlogCard({
         <div className={`flex flex-1 flex-col p-6 ${featured ? "lg:p-8" : ""}`}>
           <div className="numeral mb-3 flex flex-wrap items-center gap-2.5 text-[11px] text-ink-faint">
             <time dateTime={new Date(post.publishedAt).toISOString()}>
-              {dateFmt.format(new Date(post.publishedAt))}
+              {formatDate(post.publishedAt, locale)}
             </time>
             <span className="h-1 w-1 rounded-full bg-gold" />
-            <span>{post.readMinutes} دقائق قراءة</span>
+            <span>
+              {post.readMinutes} {dict.blog.minReadSuffix}
+            </span>
           </div>
 
           <h3
-            className={`font-bold leading-8 text-wine transition-colors group-hover:text-gold-deep ${
+            className={`font-bold leading-snug text-wine transition-colors group-hover:text-gold-deep ${
               featured ? "text-xl lg:text-2xl" : "text-lg"
             }`}
           >
@@ -74,9 +89,15 @@ export default function BlogCard({
               {post.author}
             </span>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-gold-deep">
-              اقرأ التحليل
-              <span className="transition-transform duration-300 group-hover:-translate-x-1">
-                ←
+              {dict.blog.readArticle}
+              <span
+                className={`transition-transform duration-300 ${
+                  locale === "ar"
+                    ? "group-hover:-translate-x-1"
+                    : "group-hover:translate-x-1"
+                }`}
+              >
+                {arrow}
               </span>
             </span>
           </div>

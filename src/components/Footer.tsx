@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { NAV, PRACTICE_AREAS, SITE } from "@/lib/content";
+import { SITE } from "@/lib/content";
+import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
 
-export default function Footer() {
+export default function Footer({ locale = "ar" }: { locale?: SiteLocale }) {
+  const dict = getDictionary(locale);
+
   return (
     <footer className="on-dark relative overflow-hidden bg-wine-deep text-on-wine">
       {/* decorative top seam */}
@@ -12,30 +15,30 @@ export default function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.35fr_0.85fr_1.2fr_1.15fr]">
           {/* Brand */}
           <div>
-            <p className="text-xl font-bold text-on-wine">{SITE.firmNameAr}</p>
+            <p className="text-xl font-bold text-on-wine">{dict.firm.firmName}</p>
             <p className="mt-1 text-xs tracking-widest text-gold/80">
-              {SITE.firmNameEn.toUpperCase()}
+              {dict.footer.brandSubtitle}
             </p>
             <p className="mt-5 max-w-sm text-sm leading-8 text-on-wine-faint">
-              ممارسة قانونية رصينة ومتكاملة منذ عام 2010 في القضايا المدنية،
-              العقارية، التجارية، الشخصية، الجناحية، الجنائية، تحرير العقود،
-              وتحرير النظام الأساسي للشركات.
+              {dict.footer.description}
             </p>
             <p className="mt-6 font-display text-2xl italic text-gold-soft/90">
-              «{SITE.slogan}»
+              {locale === "en"
+                ? `“${dict.firm.slogan}”`
+                : `« ${dict.firm.slogan} »`}
             </p>
           </div>
 
           {/* Nav */}
           <div>
             <h2 className="mb-5 text-sm font-semibold tracking-wide text-gold">
-              التنقل
+              {dict.footer.navTitle}
             </h2>
             <ul className="space-y-3 text-sm">
-              {NAV.map((item) => (
-                <li key={item.href}>
+              {dict.nav.items.map((item) => (
+                <li key={item.path}>
                   <Link
-                    href={item.href}
+                    href={localeHref(locale, item.path)}
                     className="text-on-wine-faint transition-colors hover:text-gold-soft"
                   >
                     {item.label}
@@ -44,10 +47,10 @@ export default function Footer() {
               ))}
               <li>
                 <Link
-                  href="/booking"
+                  href={localeHref(locale, "/booking")}
                   className="font-medium text-gold transition-colors hover:text-gold-soft"
                 >
-                  احجز موعدًا
+                  {dict.nav.bookingCta}
                 </Link>
               </li>
             </ul>
@@ -56,13 +59,13 @@ export default function Footer() {
           {/* Services */}
           <div>
             <h2 className="mb-5 text-sm font-semibold tracking-wide text-gold">
-              مجالات الاختصاص
+              {dict.footer.servicesTitle}
             </h2>
             <ul className="grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2 lg:grid-cols-1">
-              {PRACTICE_AREAS.slice(0, 8).map((area) => (
+              {dict.services.areas.slice(0, 8).map((area) => (
                 <li key={area.id}>
                   <Link
-                    href={`/services#${area.id}`}
+                    href={`${localeHref(locale, "/services")}#${area.id}`}
                     className="text-on-wine-faint transition-colors hover:text-gold-soft"
                   >
                     {area.title}
@@ -75,7 +78,7 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <h2 className="mb-5 text-sm font-semibold tracking-wide text-gold">
-              التواصل
+              {dict.footer.contactTitle}
             </h2>
             <ul className="space-y-3 text-sm text-on-wine-faint">
               <li>
@@ -95,15 +98,24 @@ export default function Footer() {
                   {SITE.email}
                 </a>
               </li>
-              <li className="leading-7"><a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-gold-soft hover:underline">موقع المكتب على خرائط Google ↗</a></li>
-              <li className="text-on-wine-faint/80">{SITE.hours}</li>
+              <li className="leading-7">
+                <a
+                  href={SITE.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold-soft hover:underline"
+                >
+                  {dict.footer.mapsLink} ↗
+                </a>
+              </li>
+              <li className="text-on-wine-faint/80">{dict.firm.hours}</li>
             </ul>
             <div className="mt-5 flex gap-3">
               <a
                 href={SITE.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="واتساب"
+                aria-label={dict.footer.whatsappAria}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-on-wine/15 text-on-wine-faint transition-all hover:border-gold hover:text-gold"
               >
                 <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="currentColor">
@@ -111,8 +123,8 @@ export default function Footer() {
                 </svg>
               </a>
               <Link
-                href="/contact"
-                aria-label="مراسلة المكتب"
+                href={localeHref(locale, "/contact")}
+                aria-label={dict.footer.mailAria}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-on-wine/15 text-on-wine-faint transition-all hover:border-gold hover:text-gold"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -121,8 +133,8 @@ export default function Footer() {
                 </svg>
               </Link>
               <Link
-                href="/blog"
-                aria-label="المعرفة القانونية"
+                href={localeHref(locale, "/blog")}
+                aria-label={dict.footer.blogAria}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-on-wine/15 text-on-wine-faint transition-all hover:border-gold hover:text-gold"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -136,18 +148,24 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-on-wine/10 pt-7 text-xs text-on-wine-faint/80 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {SITE.firmNameAr}. جميع الحقوق محفوظة.
+            © {new Date().getFullYear()} {dict.firm.firmName}. {dict.footer.rights}
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/about" className="transition-colors hover:text-gold-soft">
-              عن الأستاذة {SITE.nameAr}
+            <Link
+              href={localeHref(locale, "/about")}
+              className="transition-colors hover:text-gold-soft"
+            >
+              {dict.footer.aboutLink}
             </Link>
-            <Link href="/blog" className="transition-colors hover:text-gold-soft">
-              المعرفة القانونية
+            <Link
+              href={localeHref(locale, "/blog")}
+              className="transition-colors hover:text-gold-soft"
+            >
+              {dict.footer.blogLink}
             </Link>
             <span className="flex items-center gap-2 text-gold/80">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-gold" />
-              ممارسة مهنية منذ 2010
+              {dict.footer.sinceBadge}
             </span>
           </div>
         </div>

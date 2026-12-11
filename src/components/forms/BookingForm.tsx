@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { PRACTICE_AREAS } from "@/lib/content";
+import { getDictionary, type SiteLocale } from "@/lib/i18n";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-white/85 px-4 py-3.5 text-base text-ink placeholder:text-ink-faint/85 outline-none sm:text-sm transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
@@ -23,13 +23,16 @@ function todayISO() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export default function BookingForm() {
+export default function BookingForm({ locale = "ar" }: { locale?: SiteLocale }) {
+  const dict = getDictionary(locale);
+  const f = dict.booking.form;
+  const areas = dict.services.areas;
+
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [slot, setSlot] = useState("");
   const successRef = useRef<HTMLDivElement>(null);
 
-  // Move focus to the confirmation so screen-reader users hear it.
   useEffect(() => {
     if (state === "ok") successRef.current?.focus();
   }, [state]);
@@ -39,6 +42,7 @@ export default function BookingForm() {
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
     data.preferredTime = slot;
+    data.locale = locale;
     setState("sending");
     try {
       const res = await fetch("/api/appointments", {
@@ -49,14 +53,14 @@ export default function BookingForm() {
       const json = await res.json();
       if (res.ok && json.ok) {
         setState("ok");
-        setMsg(json.message ?? "تم الحجز.");
+        setMsg(json.message ?? f.successFallback);
       } else {
         setState("error");
-        setMsg(json.error ?? "حدث خطأ ما.");
+        setMsg(json.error ?? f.validationError);
       }
     } catch {
       setState("error");
-      setMsg("تعذّر الإرسال. تحقق من اتصالك وحاول مجددًا.");
+      setMsg(f.networkError);
     }
   }
 
@@ -71,16 +75,19 @@ export default function BookingForm() {
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold text-2xl text-wine-deep">
           ✓
         </span>
-        <h3 className="mt-6 text-xl font-bold text-wine">تم استلام طلب الحجز</h3>
+        <h3 className="mt-6 text-xl font-bold text-wine">{f.successTitle}</h3>
         <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-ink-soft">
           {msg}
         </p>
         <button
           type="button"
-          onClick={() => setState("idle")}
+          onClick={() => {
+            setSlot("");
+            setState("idle");
+          }}
           className="mt-7 rounded-full border border-wine/25 px-6 py-3 text-xs font-bold text-wine transition-colors hover:border-gold hover:text-gold-deep"
         >
-          حجز موعد آخر
+          {f.bookAnotherBtn}
         </button>
       </div>
     );
@@ -90,14 +97,27 @@ export default function BookingForm() {
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="bk-name" className="mb-2 block text-xs font-semibold text-wine">
-            الاسم الكامل <span className="text-gold-deep">*</span>
+          <label
+            htmlFor="bk-name"
+            className="mb-2 block text-xs font-semibold text-wine"
+          >
+            {f.nameLabel} <span className="text-gold-deep">*</span>
           </label>
-          <input id="bk-name" name="name" required autoComplete="name" placeholder="اكتب اسمك" className={inputCls} />
+          <input
+            id="bk-name"
+            name="name"
+            required
+            autoComplete="name"
+            placeholder={f.namePlaceholder}
+            className={inputCls}
+          />
         </div>
         <div>
-          <label htmlFor="bk-phone" className="mb-2 block text-xs font-semibold text-wine">
-            رقم الهاتف / الواتساب <span className="text-gold-deep">*</span>
+          <label
+            htmlFor="bk-phone"
+            className="mb-2 block text-xs font-semibold text-wine"
+          >
+            {f.phoneLabel} <span className="text-gold-deep">*</span>
           </label>
           <input
             id="bk-phone"
@@ -114,8 +134,11 @@ export default function BookingForm() {
       </div>
 
       <div>
-        <label htmlFor="bk-email" className="mb-2 block text-xs font-semibold text-wine">
-          البريد الإلكتروني <span className="text-gold-deep">*</span>
+        <label
+          htmlFor="bk-email"
+          className="mb-2 block text-xs font-semibold text-wine"
+        >
+          {f.emailLabel} <span className="text-gold-deep">*</span>
         </label>
         <input
           id="bk-email"
@@ -130,26 +153,38 @@ export default function BookingForm() {
       </div>
 
       <div>
-        <label htmlFor="bk-case" className="mb-2 block text-xs font-semibold text-wine">
-          مجال المسألة القانونية <span className="text-gold-deep">*</span>
+        <label
+          htmlFor="bk-case"
+          className="mb-2 block text-xs font-semibold text-wine"
+        >
+          {f.areaLabel} <span className="text-gold-deep">*</span>
         </label>
-        <select id="bk-case" name="caseType" required defaultValue="" className={inputCls}>
+        <select
+          id="bk-case"
+          name="caseType"
+          required
+          defaultValue=""
+          className={inputCls}
+        >
           <option value="" disabled>
-            اختر مجال الاختصاص…
+            {f.areaPlaceholder}
           </option>
-          {PRACTICE_AREAS.map((a) => (
+          {areas.map((a) => (
             <option key={a.id} value={`${a.shortBadge} — ${a.title}`}>
               {a.shortBadge} — {a.title}
             </option>
           ))}
-          <option value="استشارة عامة / أخرى">استشارة عامة / أخرى</option>
+          <option value={f.generalOption}>{f.generalOption}</option>
         </select>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="bk-date" className="mb-2 block text-xs font-semibold text-wine">
-            التاريخ المفضل <span className="text-gold-deep">*</span>
+          <label
+            htmlFor="bk-date"
+            className="mb-2 block text-xs font-semibold text-wine"
+          >
+            {f.dateLabel} <span className="text-gold-deep">*</span>
           </label>
           <input
             id="bk-date"
@@ -166,7 +201,7 @@ export default function BookingForm() {
             id="bk-time-label"
             className="mb-2 block text-xs font-semibold text-wine"
           >
-            الوقت المفضل <span className="text-gold-deep">*</span>
+            {f.timeLabel} <span className="text-gold-deep">*</span>
           </span>
           <div
             role="group"
@@ -194,14 +229,17 @@ export default function BookingForm() {
       </div>
 
       <div>
-        <label htmlFor="bk-notes" className="mb-2 block text-xs font-semibold text-wine">
-          وصف موجز للمسألة (اختياري)
+        <label
+          htmlFor="bk-notes"
+          className="mb-2 block text-xs font-semibold text-wine"
+        >
+          {f.notesLabel}
         </label>
         <textarea
           id="bk-notes"
           name="notes"
           rows={4}
-          placeholder="أسطر قليلة عن موقفك لتجهيز فريق المكتب قبل الموعد."
+          placeholder={f.notesPlaceholder}
           className={`${inputCls} resize-y`}
         />
       </div>
@@ -217,19 +255,17 @@ export default function BookingForm() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xs text-[11px] leading-5 text-ink-faint">
-          الموعد مبدئي حتى تأكيد فريق المكتب لك هاتفيًا أو عبر الواتساب.
+          {f.disclaimer}
         </p>
         <button
           type="submit"
           disabled={state === "sending" || !slot}
           className="rounded-full bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {state === "sending" ? "جارٍ الحجز…" : "تأكيد طلب الحجز"}
+          {state === "sending" ? f.sendingBtn : f.submitBtn}
         </button>
       </div>
-      {!slot && (
-        <p className="text-[11px] text-gold-deep">* اختر الوقت المفضل إكمالًا للطلب.</p>
-      )}
+      {!slot && <p className="text-[11px] text-gold-deep">{f.slotHint}</p>}
     </form>
   );
 }
