@@ -1,4 +1,5 @@
 export const SITE = {
+  mapsUrl: "https://www.google.com/maps/place/Bureau+d'+avocate+Abir+Elwaer/@36.8034107,10.1102081,697m/data=!3m2!1e3!4b1!4m6!3m5!1s0x12fd3300572d349b:0xacef06881f670632!8m2!3d36.8034107!4d10.1102081!16s%2Fg%2F11y24f94n8?entry=ttu",
   nameAr: "عبير الواعر",
   lawyerTitleAr: "الأستاذة المحامية عبير الواعر",
   firmNameAr: "مكتب الأستاذة عبير الواعر للمحاماة والاستشارات القانونية",
