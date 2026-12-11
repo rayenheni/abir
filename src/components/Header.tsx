@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { NAV, SITE } from "@/lib/content";
 
 function LogoMark({ className = "" }: { className?: string }) {
@@ -135,9 +136,10 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <Link
               href="/booking"
-              className="hidden rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-wine-deep transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_8px_30px_-10px_rgba(197,159,88,0.8)] sm:inline-block"
+              className="hidden rounded-sm bg-gold px-5 py-2.5 text-sm font-semibold text-wine-deep transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_8px_30px_-10px_rgba(197,159,88,0.8)] sm:inline-block"
             >
               احجز موعدًا
             </Link>

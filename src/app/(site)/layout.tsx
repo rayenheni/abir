@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ScrollReveal from "@/components/ScrollReveal";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         تخطّي إلى المحتوى الرئيسي
       </a>
       <Header />
+      <ScrollReveal />
       <main id="main" tabIndex={-1} className="min-h-screen outline-none">
         {children}
       </main>

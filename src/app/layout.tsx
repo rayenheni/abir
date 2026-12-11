@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import { preload } from "react-dom";
 // Fonts are self-hosted (served from this site, not from Google): one fewer
 // third-party connection, no render-blocking external stylesheet, no tracking.
-import "@fontsource/ibm-plex-sans-arabic/400.css";
-import "@fontsource/ibm-plex-sans-arabic/500.css";
-import "@fontsource/ibm-plex-sans-arabic/600.css";
-import "@fontsource/ibm-plex-sans-arabic/700.css";
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/400-italic.css";
-import "@fontsource/amiri/700.css";
+import "@fontsource/tajawal/400.css";
+import "@fontsource/tajawal/500.css";
+import "@fontsource/tajawal/700.css";
 import "./globals.css";
 import { SITE } from "@/lib/content";
 import { OG_IMAGE } from "@/lib/seo";
@@ -67,55 +63,13 @@ export const viewport: Viewport = {
   themeColor: "#1a080e",
 };
 
-// The font files used by nearly every page: body text (400), labels and buttons
-// (600) and headings (700), each in its Arabic and Latin part (the Latin part
-// also covers spaces and digits).
-// They are fetched at the very start of the page load, in parallel with the CSS,
-// so the real font is usually in place before the first paint and text does not
-// jump when it arrives. `new URL(…, import.meta.url)` resolves to the same
-// content-hashed file the @font-face rules use, so nothing is downloaded twice.
-const CRITICAL_FONTS = [
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2",
-    import.meta.url,
-  ).href,
-  new URL(
-    "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2",
-    import.meta.url,
-  ).href,
-];
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  for (const href of CRITICAL_FONTS) {
-    // Only site-relative URLs are safe to hint; skip anything else.
-    if (href.startsWith("/")) {
-      preload(href, {
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      });
-    }
-  }
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = (await headers()).get("x-site-locale");
+  const language = locale === "fr" || locale === "en" ? locale : "ar";
   // data-scroll-behavior: the site scrolls smoothly (see globals.css). This tells
   // Next to pause that during page transitions, so a new page opens at the top at once.
   return (
-    <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
+    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} data-scroll-behavior="smooth">
       <body className="bg-cream text-ink antialiased">{children}</body>
     </html>
   );

@@ -43,6 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...pages,
+    ...["fr", "en"].flatMap((locale) => PAGES.map((page) => ({
+      url: `${base}/${locale}${page.path}`,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    }))),
     ...posts.map((post) => ({
       url: `${base}/blog/${post.slug}`,
       lastModified: post.publishedAt,

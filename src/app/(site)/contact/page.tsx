@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import LegalIcon from "@/components/LegalIcon";
+import OfficeMap from "@/components/OfficeMap";
 import InquiryForm from "@/components/forms/InquiryForm";
 import { SITE } from "@/lib/content";
 
@@ -76,9 +77,7 @@ export default function ContactPage() {
                 </li>
                 <li className="flex items-start gap-3">
                   <LegalIcon name="pin" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
-                  <span className="leading-7 text-on-wine/90">
-                    {SITE.address}
-                  </span>
+                  <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="leading-7 text-gold-soft hover:underline">موقع المكتب على خرائط Google ↗</a>
                 </li>
                 <li className="flex items-start gap-3">
                   <LegalIcon name="clock" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold" />
@@ -97,29 +96,7 @@ export default function ContactPage() {
               </a>
             </div>
 
-            {/* office card */}
-            <div className="relative overflow-hidden rounded-3xl border border-ink/10 bg-beige">
-              <div
-                className="flex h-56 items-center justify-center px-6"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(156,116,54,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(156,116,54,0.12) 1px, transparent 1px)",
-                  backgroundSize: "26px 26px",
-                }}
-              >
-                <div className="text-center">
-                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-wine font-display text-sm font-bold text-gold shadow-lg">
-                    ع.و
-                  </span>
-                  <p className="mt-3 text-xs font-bold text-wine">
-                    {SITE.firmNameAr}
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-faint">
-                    {SITE.address}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <OfficeMap />
           </div>
         </div>
       </section>

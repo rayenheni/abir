@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../";
 
 @theme {
   --color-wine: #2f111a;
@@ -16,8 +17,8 @@
   --color-on-wine: #f7f1e8;
   --color-on-wine-faint: #cfc2b7;
 
-  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Amiri", "IBM Plex Sans Arabic", serif;
+  --font-sans: "Tajawal", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Tajawal", "Segoe UI", system-ui, sans-serif;
 
   --shadow-card: 0 18px 40px -28px rgba(47, 17, 26, 0.34),
     0 2px 6px -4px rgba(47, 17, 26, 0.12);
@@ -90,60 +91,31 @@ body {
   transform: scaleX(1);
 }
 
-/* Hero backdrop: a dark office interior (bookcases, brass lamp, scales, leather
-   armchair). The picture is busy on its right and calm and dark on its left. */
+/* Keep the office visible at its natural crop instead of zooming its details
+   outside the hero. A light wine scrim supports the foreground copy. */
 .hero-backdrop {
-  /* Stacked layout: only a narrow slice of the landscape picture fits, so take
-     the busy right-hand side (bookcase) rather than the empty panelling. */
-  object-position: 100% 50%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* Blur is baked into hero-cabinet-soft.jpg for consistent rendering. */
+  transform: scale(1.025);
 }
-@media (min-width: 1024px) {
-  /* Two columns: the busy right-hand side sits behind the copy, the calm
-     panelling behind the portrait card (on the left in RTL). Zooming from the
-     bottom-right corner moves the brass lamp into the free gap between the card
-     and the headline instead of leaving it behind a paragraph. */
-  .hero-backdrop {
-    object-position: 100% 100%;
-    transform-origin: 100% 100%;
-    transform: scale(1.25);
-  }
-}
-
-/* Windows high-contrast mode strips the gradient veil but would keep the photo,
-   leaving system-coloured text on a picture. Drop the photo there. */
-@media (forced-colors: active) {
-  .hero-backdrop {
-    display: none;
-  }
-}
-
-/* Wine veil over the photo: heaviest on the right where the copy sits (RTL),
-   easing off over the calm side. The strengths were tuned by measuring the
-   contrast of every line of text against the rendered pixels (WCAG AA: 4.5:1,
-   or 3:1 for large text). */
 .hero-veil {
   background:
-    /* scrim under the transparent header */
-    linear-gradient(to bottom, rgba(26, 8, 14, 0.8), transparent 190px),
-    /* heaviest behind the text, lighter toward the portrait card */
-    linear-gradient(
-      to left,
-      rgba(26, 8, 14, 0.46) 0%,
-      rgba(26, 8, 14, 0.38) 50%,
-      rgba(26, 8, 14, 0.22) 100%
-    ),
-    /* settles into the dark base before the next section */
-    linear-gradient(to top, rgba(26, 8, 14, 0.85), transparent 200px);
+    linear-gradient(to bottom, rgba(26, 8, 14, .42), transparent 160px),
+    linear-gradient(to left, rgba(26, 8, 14, .72) 0%, rgba(26, 8, 14, .52) 46%, rgba(26, 8, 14, .08) 75%),
+    linear-gradient(to top, rgba(26, 8, 14, .65), transparent 160px);
 }
-
-/* Stacked layout (tablet and phone): text runs full width, so the veil is even. */
 @media (max-width: 1023.98px) {
+  .hero-backdrop { background-position: 80% center; }
   .hero-veil {
     background:
-      linear-gradient(to bottom, rgba(26, 8, 14, 0.8), transparent 190px),
-      linear-gradient(rgba(26, 8, 14, 0.4), rgba(26, 8, 14, 0.5)),
-      linear-gradient(to top, rgba(26, 8, 14, 0.85), transparent 200px);
+      linear-gradient(rgba(26, 8, 14, .52), rgba(26, 8, 14, .30)),
+      linear-gradient(to top, rgba(26, 8, 14, .65), transparent 160px);
   }
+}
+@media (forced-colors: active) {
+  .hero-backdrop { display: none; }
 }
 
 /* subtle grain texture via gradient */
@@ -281,4 +253,144 @@ body {
   height: 8px;
   border: 1.5px solid var(--color-gold-deep);
   transform: rotate(45deg);
+}
+/* Editorial polish: Arabic lettering stays natural, with emphasis from scale
+   and spacing rather than artificial tracking. */
+.section-eyebrow {
+  letter-spacing: normal;
+  font-size: 0.8rem;
+}
+a, button, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 5px;
+}
+
+/* Open-top gold frame: no horizontal line competing with the face. */
+.hero-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10px -10px;
+  border: 1px solid rgb(197 159 88 / 32%);
+  border-top: 0;
+  pointer-events: none;
+}
+.hero-portrait-frame {
+  background: var(--color-wine-deep);
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* Keep hero text readable over the brighter office photograph. */
+.home-hero h1,
+.home-hero p {
+  text-shadow: 0 2px 16px rgb(0 0 0 / 55%);
+}
+.home-hero .hero-title {
+  font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+
+/* Restrained, one-time section reveals and tactile call-to-action feedback. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .reveal-enter {
+    animation: section-reveal .7s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .home-hero a.bg-gold {
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+  .home-hero a.bg-gold:hover {
+    transform: translateY(-2px);
+  }
+  .home-hero a.bg-gold:active {
+    transform: translateY(0);
+  }
+}
+@keyframes section-reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending { opacity: 1; transform: none; }
+}
+
+/* Contrast belongs behind the copy, not across the entire office image. */
+.hero-copy {
+  position: relative;
+  isolation: isolate;
+}
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -24px -20px;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgb(26 8 14 / 28%), transparent 75%);
+  pointer-events: none;
+}
+.home-hero .hero-title {
+  color: #fffaf3;
+  font-weight: 700;
+  line-height: 1.7;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 80%);
+}
+.home-hero .hero-headline-line-second { color: #ead3a2; }
+.home-hero .hero-description {
+  color: #f7f1e8;
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-headline-line {
+    animation: headline-arrive .85s cubic-bezier(.22, 1, .36, 1) .12s both;
+  }
+  .hero-headline-line-second { animation-delay: .4s; }
+}
+@keyframes headline-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* A tailored editorial system: paper, fine brass rules, quiet interactions. */
+.practice-card {
+  position: relative;
+  overflow: hidden;
+}
+.practice-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .3s ease;
+}
+.practice-card:hover::before,
+.practice-card:focus-visible::before { transform: scaleX(1); }
+.practice-arrow { transition: transform .25s ease; }
+.practice-card:hover .practice-arrow { transform: translateX(-5px); }
+@media (prefers-reduced-motion: reduce) {
+  .practice-card:hover .practice-arrow { transform: none; }
+}
+
+.hero-copy-highlight {
+  color: var(--color-wine-deep);
+  background: var(--color-gold);
+  text-shadow: none;
+  border-bottom: 1px solid var(--color-gold);
+  border-radius: 3px;
+  padding: .15em .4em;
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }

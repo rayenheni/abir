@@ -95,7 +95,7 @@ export default function Footer() {
                   {SITE.email}
                 </a>
               </li>
-              <li className="leading-7">{SITE.address}</li>
+              <li className="leading-7"><a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-gold-soft hover:underline">موقع المكتب على خرائط Google ↗</a></li>
               <li className="text-on-wine-faint/80">{SITE.hours}</li>
             </ul>
             <div className="mt-5 flex gap-3">

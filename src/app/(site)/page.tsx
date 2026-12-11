@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   METHOD,
-  PILLARS,
   PRACTICE_AREAS,
   SITE,
   STATS,
@@ -12,7 +11,7 @@ import {
 } from "@/lib/content";
 import { legalServiceJsonLd } from "@/lib/seo";
 import portrait from "@/assets/lawyer-portrait.jpg";
-import cabinet from "@/assets/hero-cabinet.jpg";
+import cabinet from "@/assets/hero-cabinet-soft.jpg";
 import JsonLd from "@/components/JsonLd";
 import StatCounter from "@/components/StatCounter";
 import LatestPosts, { LatestPostsSkeleton } from "@/components/LatestPosts";
@@ -52,26 +51,17 @@ export default function HomePage() {
       <JsonLd data={legalServiceJsonLd()} />
 
       {/* ================= Hero ================= */}
-      <section className="on-dark relative flex min-h-[94svh] items-center overflow-hidden bg-wine-deep">
-        {/* Office photo behind the copy; the veil keeps the text readable. It is
-            decorative and low priority, so the portrait card (the LCP image)
-            and the fonts are fetched first. To use a real photo of the office,
-            replace src/assets/hero-cabinet.jpg: keep it dark, with the detail on
-            the right (the copy sits there), and re-check the text contrast. */}
-        <Image
-          src={cabinet}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="low"
-          sizes="100vw"
-          className="hero-backdrop object-cover"
+      <section className="home-hero on-dark relative flex min-h-[88svh] items-center overflow-hidden bg-wine-deep">
+        <div
+          className="hero-backdrop absolute inset-0"
+          style={{ backgroundImage: `url(${cabinet.src})` }}
+          aria-hidden="true"
         />
         <div className="hero-veil absolute inset-0" aria-hidden="true" />
 
         <div className="relative mx-auto grid w-full max-w-[1360px] items-center gap-12 px-[clamp(18px,4.2vw,56px)] pb-24 pt-36 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pt-40">
-          {/* Text column */}
-          <div>
+          {/* Localized contrast keeps the office visible around the copy. */}
+          <div className="hero-copy">
             <div className="rise inline-flex items-center gap-3 rounded-full border border-gold/35 bg-wine-deep/55 px-4 py-1.5 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               <span className="text-xs font-semibold tracking-wide text-gold-soft">
@@ -79,50 +69,43 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1 className="rise rise-1 mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.3] text-on-wine sm:text-5xl lg:text-[3.3rem] lg:leading-[1.24]">
-              {SITE.slogan}.
-              <span className="mt-3 block font-display text-2xl font-normal italic text-gold-soft sm:text-3xl">
-                وهذا ما نقدّمه:{" "}
-                {/* each phrase stays on one line, so wrapping only happens between them */}
-                <span className="whitespace-nowrap">دقة في التحرير،</span>{" "}
-                <span className="whitespace-nowrap">ومتانة في المرافعة،</span>{" "}
-                <span className="whitespace-nowrap">وخبرة راسخة منذ 2010</span>
-              </span>
+            <h1 className="hero-title mt-6 max-w-3xl text-balance font-display text-on-wine">
+              <span className="hero-headline-line block">دفاعٌ راسخ عن حقوقك.</span>
+              <span className="hero-headline-line hero-headline-line-second mt-2 block text-gold-soft">ورؤيةٌ واضحة لقرارك.</span>
             </h1>
 
-            <p className="rise rise-2 mt-7 max-w-2xl text-[15px] leading-8 text-on-wine-faint">
-              يقدّم {SITE.firmNameAr} تمثيلًا قضائيًا رصينًا ومشورة قانونية
-              متكاملة في القضايا المدنية، العقارية، التجارية، الأحوال الشخصية،
-              القضايا الجناحية والجنائية، إلى جانب التخصص الدقيق في تحرير
-              العقود والأنظمة الأساسية للشركات.
+            <p className="hero-description rise rise-2 mt-5 max-w-xl text-[15px] leading-8 text-on-wine lg:text-base">
+              ترافقك الأستاذة عبير الواعر بمشورة مستقلة وتمثيل قضائي دقيق.
+              من دراسة الملف إلى صياغة العقود والمرافعة،{" "}
+              <mark className="hero-copy-highlight">نضع مصلحتك في صميم كل خطوة.</mark>
             </p>
 
-            <div className="rise rise-3 mt-10 flex flex-wrap items-center gap-4">
+            <div className="rise rise-3 mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/booking"
-                className="rounded-full bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)]"
+                className="rounded-sm bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)]"
               >
                 احجز موعد استشارة
               </Link>
               <Link
                 href="/services"
-                className="rounded-full border border-on-wine/25 px-8 py-4 text-sm font-semibold text-on-wine transition-all duration-300 hover:border-gold hover:text-gold"
+                className="rounded-sm border border-on-wine/25 px-8 py-4 text-sm font-semibold text-on-wine transition-all duration-300 hover:border-gold hover:text-gold"
               >
                 استكشف مجالات الاختصاص
               </Link>
             </div>
 
             {/* Core domains quick strip */}
-            <div className="rise rise-4 mt-12 max-w-4xl">
+            <div className="rise rise-4 mt-9 max-w-4xl border-t border-gold/20 pt-6">
               <p className="mb-3 text-[11px] font-semibold tracking-wider text-gold-soft">
                 مجالات الاختصاص الرئيسية:
               </p>
-              <div className="flex flex-wrap gap-2.5">
-                {PRACTICE_AREAS.slice(0, 8).map((area) => (
+              <div className="flex flex-wrap gap-3">
+                {PRACTICE_AREAS.slice(0, 4).map((area) => (
                   <Link
                     key={area.id}
                     href={`/services#${area.id}`}
-                    className="glass-dark rounded-full px-4 py-2 text-xs font-medium text-on-wine/95 transition-all duration-300 hover:border-gold hover:text-gold-soft"
+                    className="rounded-sm border border-on-wine/20 px-3 py-2 text-xs font-medium text-on-wine/95 transition-all duration-300 hover:border-gold hover:text-gold-soft"
                   >
                     {area.shortBadge}
                   </Link>
@@ -131,18 +114,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Portrait column */}
-          <div className="rise rise-2 relative mx-auto w-full max-w-[420px] lg:max-w-none">
-            {/* gold frame offset */}
-            <div
-              className="absolute -inset-3 rounded-[28px] border border-gold/40"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute -bottom-6 -start-6 h-40 w-40 rounded-full bg-gold/20 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="relative overflow-hidden rounded-3xl border border-gold/30 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)]">
+          {/* Open-top framing avoids a decorative line above the head. */}
+          <div className="hero-portrait rise rise-2 relative mx-auto w-full max-w-[420px] lg:max-w-none">
+            <div className="hero-portrait-frame relative overflow-hidden shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)]">
               <Image
                 src={portrait}
                 alt={SITE.lawyerTitleAr}
@@ -152,25 +126,21 @@ export default function HomePage() {
                 sizes={PORTRAIT_SIZES}
                 className="aspect-[4/5] w-full object-cover object-top"
               />
-              <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-wine-deep/90 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-wine-deep via-wine-deep/60 to-transparent" aria-hidden="true" />
               <div className="absolute inset-x-0 bottom-0 p-6">
-                <p className="text-lg font-bold text-on-wine">
+                <p className="font-display text-lg font-semibold leading-relaxed text-on-wine sm:text-xl">
                   {SITE.lawyerTitleAr}
                 </p>
-                <p className="mt-1 text-xs text-gold-soft">
+                <p className="mt-2 text-xs leading-6 text-gold-soft">
                   محامية ومستشارة قانونية · مؤسِّسة المكتب
                 </p>
               </div>
             </div>
-
-            {/* floating badge */}
-            <div className="absolute -top-5 -end-3 rounded-2xl border border-gold/35 bg-wine-deep/85 px-5 py-3 text-center shadow-lg backdrop-blur-md sm:-end-6">
-              <p className="numeral font-display text-3xl font-bold leading-none text-gold">
-                16+
+            <div className="hero-experience absolute -top-3 -end-2 border border-gold/35 bg-wine-deep/95 px-4 py-2.5 text-center shadow-lg sm:-end-4">
+              <p className="numeral text-2xl font-semibold leading-none text-gold" dir="ltr">
+                {new Date().getFullYear() - SITE.foundedYear}+
               </p>
-              <p className="mt-1 text-[10px] font-semibold tracking-wide text-on-wine/90">
-                سنة من الخبرة · منذ 2010
-              </p>
+              <p className="mt-2 text-[10px] font-medium leading-5 text-on-wine">سنة من الخبرة · منذ 2010</p>
             </div>
           </div>
         </div>
@@ -182,32 +152,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ================= Pillars ================= */}
-      <section className="relative border-b border-ink/8 bg-beige/60">
-        <div className="mx-auto grid max-w-[1360px] gap-px overflow-hidden px-[clamp(18px,4.2vw,56px)] py-0 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((p, i) => (
-            <div
-              key={p.title}
-              className={`group px-2 py-10 sm:px-8 ${
-                i > 0 ? "lg:border-s lg:border-ink/10" : ""
-              } ${i === 2 ? "border-t sm:border-t-0 sm:border-s" : ""} ${
-                i === 1 ? "border-t sm:border-t-0" : ""
-              } ${i === 3 ? "border-t sm:border-t-0 lg:border-s" : ""}`}
-            >
-              <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-gold-deep transition-all duration-300 group-hover:bg-gold group-hover:text-wine-deep">
-                <LegalIcon name={p.icon} className="h-5 w-5" />
-              </span>
-              <h2 className="text-[15px] font-bold text-wine">{p.title}</h2>
-              <p className="mt-2 text-[13px] leading-7 text-ink-soft">
-                {p.text}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ================= Decision ================= */}
-      <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-24 sm:py-28">
+      <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-20 sm:py-24">
         <div className="grid items-start gap-14 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="section-eyebrow">مصلحتك.. هي أولويتنا</p>
@@ -296,11 +242,11 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PRACTICE_AREAS.slice(0, 8).map((area) => (
+          {PRACTICE_AREAS.slice(0, 4).map((area) => (
             <Link
               key={area.id}
               href={`/services#${area.id}`}
-              className="card-lift group flex flex-col rounded-2xl border border-ink/10 bg-white/75 p-7"
+              className="practice-card card-lift group flex flex-col rounded-sm border border-ink/10 bg-white/75 p-7"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-wine text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-wine-deep">
@@ -320,7 +266,7 @@ export default function HomePage() {
                 {area.text}
               </p>
               <div className="mt-auto pt-6">
-                <div className="gold-rule" />
+                <span className="inline-flex items-center gap-3 text-xs font-semibold text-gold-deep">اكتشف المزيد <span className="practice-arrow" aria-hidden="true">←</span></span>
               </div>
             </Link>
           ))}
@@ -435,14 +381,14 @@ export default function HomePage() {
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link
               href="/booking"
-              className="rounded-full bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)]"
+              className="rounded-sm bg-gold px-8 py-4 text-sm font-bold text-wine-deep transition-all hover:bg-gold-soft hover:shadow-[0_14px_44px_-12px_rgba(197,159,88,0.85)]"
             >
               احجز موعدًا الآن
             </Link>
             <a
               href={SITE.phoneHref}
               dir="ltr"
-              className="numeral rounded-full border border-on-wine/25 px-8 py-4 text-sm font-semibold text-on-wine transition-all hover:border-gold hover:text-gold"
+              className="numeral rounded-sm border border-on-wine/25 px-8 py-4 text-sm font-semibold text-on-wine transition-all hover:border-gold hover:text-gold"
             >
               {SITE.phone}
             </a>
