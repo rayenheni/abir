@@ -9,7 +9,7 @@ export const SITE = {
   phone: "+216 71 248 910",
   phoneHref: "tel:+21671248910",
   whatsapp: "https://wa.me/21671248910",
-  email: "contact@abirwaer-law.com",
+  email: "maitremaitreabir2020@gmail.com",
   address: "شارع الحرية، عمارة الميزان، الطابق الثالث — المكتب 302",
   hours: "الاثنين – الجمعة: 09:00 صباحًا – 06:00 مساءً | السبت بموعد مسبق",
   foundedYear: 2010,

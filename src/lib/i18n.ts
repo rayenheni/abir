@@ -187,6 +187,7 @@ export type SiteDictionary = {
     formTitle: string;
     formSubtitle: string;
     directTitle: string;
+    officePhotoAlt: string;
     mapsLink: string;
     whatsappCta: string;
     faqTitle: string;
@@ -342,7 +343,7 @@ const AR_DICTIONARY: SiteDictionary = {
     statsTitle: "سجلٌّ مهني يُبنى بالثقة والرصانة، مسألةً تلو الأخرى.",
     stats: STATS,
     servicesEyebrow: "مجالات الممارسة القانونية",
-    servicesTitle: "اختصاصات متكاملة تغطي التقاضي، الدفاع الجزائي، وتحرير العقود والشركات.",
+    servicesTitle: "اختصاصات متكاملة تغطي التقاضي المدني و العقاري، الدفاع الجزائي، وتحرير العقود والشركات.",
     servicesAllLink: "استعراض الاختصاصات العشرة بالتفصيل",
     learnMore: "اكتشف المزيد",
     whyEyebrow: `لماذا مكتب الأستاذة ${SITE.nameAr}`,
@@ -501,6 +502,7 @@ const AR_DICTIONARY: SiteDictionary = {
     formTitle: "أرسل تفاصيل مسألتك",
     formSubtitle: "جميع البيانات والوثائق المرسلة محمية بواجب السرّية المهنية للمحامي.",
     directTitle: "بيانات التواصل المباشر",
+    officePhotoAlt: "لوحة المكتب: «CABINET D'AVOCATE — Abir Elwaer — Avocate — CODE CIVIL»، في شارع الحرية، عمارة الميزان، الطابق الثالث",
     mapsLink: "موقع المكتب على خرائط Google",
     whatsappCta: "التواصل المباشر عبر واتساب",
     faqTitle: "أسئلة متكررة قبل التواصل",
@@ -1239,6 +1241,7 @@ const FR_DICTIONARY: SiteDictionary = {
     formTitle: "Envoyer les détails de votre demande",
     formSubtitle: "Toutes les informations et pièces transmises sont couvertes par le secret professionnel de l’avocat.",
     directTitle: "Coordonnées directes",
+    officePhotoAlt: "Plaque du cabinet : « CABINET D'AVOCATE — Abir Elwaer — Avocate — CODE CIVIL », rue de la Liberté, bâtiment Le Balance, 3e étage",
     mapsLink: "Localiser le cabinet sur Google Maps",
     whatsappCta: "Écrire directement sur WhatsApp",
     faqTitle: "Questions fréquentes avant de nous contacter",
@@ -1676,6 +1679,7 @@ const EN_DICTIONARY: SiteDictionary = {
     formTitle: "Send details of your matter",
     formSubtitle: "All details and documents submitted are protected by attorney–client confidentiality.",
     directTitle: "Direct contact details",
+    officePhotoAlt: "Office sign reading “CABINET D'AVOCATE — Abir Elwaer — Avocate — CODE CIVIL”, on Liberty Street, The Balance Building, third floor",
     mapsLink: "View office on Google Maps",
     whatsappCta: "Message directly on WhatsApp",
     faqTitle: "Frequently asked questions",
