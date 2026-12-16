@@ -47,13 +47,22 @@ export default function ContactView({
                     name="phone"
                     className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gold"
                   />
-                  <a
-                    href={SITE.phoneHref}
-                    dir="ltr"
-                    className="numeral text-on-wine transition-colors hover:text-gold"
-                  >
-                    {SITE.phone}
-                  </a>
+                  <div className="space-y-1">
+                    <a
+                      href={SITE.phoneHref}
+                      dir="ltr"
+                      className="numeral block text-on-wine transition-colors hover:text-gold"
+                    >
+                      {SITE.phone}
+                    </a>
+                    <a
+                      href={SITE.phoneAltHref}
+                      dir="ltr"
+                      className="numeral block text-on-wine/70 transition-colors hover:text-gold"
+                    >
+                      {SITE.phoneAlt}
+                    </a>
+                  </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <LegalIcon
