@@ -1,8 +1,10 @@
+import Image from "next/image";
 import PageHero from "@/components/PageHero";
 import LegalIcon from "@/components/LegalIcon";
 import OfficeMap from "@/components/OfficeMap";
 import InquiryForm from "@/components/forms/InquiryForm";
 import { SITE } from "@/lib/content";
+import office from "@/assets/office-sign.jpg";
 import { getDictionary, type SiteLocale } from "@/lib/i18n";
 
 export default function ContactView({
@@ -24,7 +26,7 @@ export default function ContactView({
       />
 
       <section className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-20">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+        <div className="grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
           {/* form */}
           <div className="rounded-3xl border border-ink/10 bg-white/70 p-7 shadow-[var(--shadow-card)] sm:p-10">
             <h2 className="text-xl font-bold text-wine">{c.formTitle}</h2>
@@ -97,6 +99,16 @@ export default function ContactView({
               >
                 {c.whatsappCta}
               </a>
+            </div>
+
+            <div className="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-[var(--shadow-card)]">
+              <Image
+                src={office}
+                alt={c.officePhotoAlt}
+                loading="lazy"
+                sizes="(min-width: 1024px) 500px, calc(100vw - 36px)"
+                className="h-auto w-full"
+              />
             </div>
 
             <OfficeMap locale={locale} />
