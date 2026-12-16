@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { LocalizedBlogPost } from "@/lib/articles";
-import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
+import { articleHref, type LocalizedBlogPost } from "@/lib/articles";
+import { getDictionary, type SiteLocale } from "@/lib/i18n";
 
 function formatDate(date: Date | string, locale: SiteLocale) {
   const intlLocale =
@@ -31,7 +31,7 @@ export default function BlogCard({
       }`}
     >
       <Link
-        href={localeHref(locale, `/blog/${post.slug}`)}
+        href={articleHref(post, locale)}
         className="flex h-full flex-col"
       >
         <div

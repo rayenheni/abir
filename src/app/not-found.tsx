@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getDictionary, localeHref, normalizeLocale } from "@/lib/i18n";
+import { getDictionary, localeHref } from "@/lib/i18n";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = normalizeLocale((await headers()).get("x-site-locale"));
-  const dict = getDictionary(locale);
-  return { title: dict.notFound.metaTitle };
-}
+const locale = "ar" as const;
+const dict = getDictionary(locale);
+const nf = dict.notFound;
 
-export default async function NotFound() {
-  const locale = normalizeLocale((await headers()).get("x-site-locale"));
-  const dict = getDictionary(locale);
-  const nf = dict.notFound;
+export const metadata: Metadata = {
+  title: nf.metaTitle,
+  robots: { index: false, follow: false },
+};
 
+export default function NotFound() {
   return (
     <>
       <Header locale={locale} />

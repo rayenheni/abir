@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { LocalizedBlogPost } from "@/lib/articles";
+import { articleHref, type LocalizedBlogPost } from "@/lib/articles";
 import BlogCard from "@/components/BlogCard";
 import { getDictionary, localeHref, type SiteLocale } from "@/lib/i18n";
 
@@ -26,18 +26,47 @@ export default function BlogList({
   const dict = getDictionary(locale);
   const allLabel = dict.blog.allCategory;
   const arrow = locale === "ar" ? "←" : "→";
+  const [runtimePosts, setRuntimePosts] = useState<LocalizedBlogPost[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/posts?locale=${locale}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return [];
+        const payload = (await response.json()) as { posts?: LocalizedBlogPost[] };
+        return Array.isArray(payload.posts) ? payload.posts : [];
+      })
+      .then((items) => {
+        if (active) setRuntimePosts(items);
+      })
+      .catch(() => {
+        // The curated articles remain available if the Pages Function is not configured.
+      });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
+  const allPosts = useMemo(() => {
+    const bySlug = new Map<string, LocalizedBlogPost>();
+    for (const post of posts) bySlug.set(post.slug, post);
+    for (const post of runtimePosts) bySlug.set(post.slug, post);
+    return [...bySlug.values()].sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+  }, [posts, runtimePosts]);
 
   const categories = useMemo(() => {
-    const set = new Set(posts.map((p) => p.category));
+    const set = new Set(allPosts.map((p) => p.category));
     return [allLabel, ...Array.from(set)];
-  }, [posts, allLabel]);
+  }, [allPosts, allLabel]);
 
   const [active, setActive] = useState(allLabel);
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return posts.filter((p) => {
+    return allPosts.filter((p) => {
       const matchCat = active === allLabel || p.category === active;
       if (!matchCat) return false;
       if (!q) return true;
@@ -47,7 +76,7 @@ export default function BlogList({
         p.category.toLowerCase().includes(q)
       );
     });
-  }, [posts, active, allLabel, query]);
+  }, [allPosts, active, allLabel, query]);
 
   const featured = filtered[0];
   const rest = filtered.slice(1);
@@ -102,7 +131,7 @@ export default function BlogList({
               {cat}
               {cat !== allLabel && (
                 <span className="numeral ms-2 text-[10px] opacity-75">
-                  {posts.filter((p) => p.category === cat).length}
+                  {allPosts.filter((p) => p.category === cat).length}
                 </span>
               )}
             </button>
@@ -132,7 +161,7 @@ export default function BlogList({
           {featured && (
             <article className="card-lift group mb-10 overflow-hidden rounded-3xl border border-ink/12 bg-white/80 shadow-[var(--shadow-card)]">
               <Link
-                href={localeHref(locale, `/blog/${featured.slug}`)}
+                href={articleHref(featured, locale)}
                 className="grid lg:grid-cols-[1.15fr_1fr]"
               >
                 <div className="flex flex-col justify-between p-8 sm:p-11">

@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Don't advertise the framework in an X-Powered-By response header.
+  // Cloudflare Pages serves a static export; API routes run as Pages Functions.
+  output: "export",
+  // The built-in Next image optimizer requires a Node server. The site uses
+  // local assets, so emit regular image URLs for static hosting.
+  images: { unoptimized: true },
   poweredByHeader: false,
-  // Dev only: let the proxied live-preview host (e.g. 3000-<id>.e2b.app) reach
-  // Next's dev resources such as the hot-reload socket. No effect on production.
+  // Dev only: let the proxied live-preview host reach Next's dev resources.
   allowedDevOrigins: ["*.e2b.app"],
 };
 

@@ -1,20 +1,50 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { desc } from "drizzle-orm";
-import { db } from "@/db";
-import { appointments, blogPosts, inquiries } from "@/db/schema";
-import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin";
+import { useCallback, useEffect, useState } from "react";
 import { SITE } from "@/lib/content";
+import { getPublishedArticles } from "@/lib/articles";
 import AdminGate from "@/components/AdminGate";
 import StatusButtons from "@/components/StatusButtons";
 import AdminBlogComposer from "@/components/AdminBlogComposer";
 
-export const dynamic = "force-dynamic";
+type Inquiry = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  subject: string | null;
+  message: string;
+  createdAt: string;
+};
 
-export const metadata: Metadata = {
-  title: "لوحة الإدارة",
-  robots: { index: false, follow: false },
+type Appointment = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  caseType: string;
+  preferredDate: string;
+  preferredTime: string;
+  notes: string | null;
+  status: string;
+  createdAt: string;
+};
+
+type Post = {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  author: string;
+  published: boolean;
+  publishedAt: string;
+};
+
+type Dashboard = {
+  inquiries: Inquiry[];
+  appointments: Appointment[];
+  posts: Post[];
 };
 
 const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
@@ -29,24 +59,84 @@ const STATUS_LABEL: Record<string, string> = {
   cancelled: "ملغي",
 };
 
-export default async function AdminPage() {
-  const store = await cookies();
-  if (!isAdminToken(store.get(ADMIN_COOKIE)?.value)) {
-    return <AdminGate />;
+type AuthState = "checking" | "unauthenticated" | "ready" | "error";
+
+export default function AdminPage() {
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [authState, setAuthState] = useState<AuthState>("checking");
+  const [loadError, setLoadError] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    setLoadError("");
+    try {
+      const response = await fetch("/api/admin/dashboard", {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (response.status === 401) {
+        setAuthState("unauthenticated");
+        setDashboard(null);
+        return;
+      }
+      if (!response.ok) throw new Error("تعذّر تحميل بيانات لوحة الإدارة.");
+      const data = (await response.json()) as Dashboard;
+      setDashboard(data);
+      setAuthState("ready");
+    } catch (error) {
+      setLoadError(
+        error instanceof Error ? error.message : "تعذّر الاتصال بالخادم."
+      );
+      setAuthState("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadDashboard(), 0);
+    return () => window.clearTimeout(timer);
+  }, [loadDashboard]);
+
+  if (authState === "checking") {
+    return (
+      <section className="on-dark flex min-h-screen items-center justify-center bg-wine-deep px-6 text-sm text-on-wine-faint">
+        جارٍ التحقق من صلاحية الدخول…
+      </section>
+    );
+  }
+  if (authState === "unauthenticated") return <AdminGate />;
+  if (authState === "error" || !dashboard) {
+    return (
+      <section className="on-dark flex min-h-screen flex-col items-center justify-center gap-5 bg-wine-deep px-6 text-center">
+        <p className="max-w-md text-sm leading-7 text-red-200">
+          {loadError || "تعذّر تحميل لوحة الإدارة."}
+        </p>
+        <button
+          type="button"
+          onClick={() => void loadDashboard()}
+          className="rounded-full bg-gold px-6 py-3 text-sm font-bold text-wine-deep"
+        >
+          إعادة المحاولة
+        </button>
+      </section>
+    );
   }
 
-  const [allInquiries, allAppointments, allPosts] = await Promise.all([
-    db.select().from(inquiries).orderBy(desc(inquiries.createdAt)).limit(100),
-    db
-      .select()
-      .from(appointments)
-      .orderBy(desc(appointments.createdAt))
-      .limit(100),
-    db.select().from(blogPosts).orderBy(desc(blogPosts.publishedAt)),
-  ]);
-
+  const allInquiries = dashboard.inquiries;
+  const allAppointments = dashboard.appointments;
+  const allPosts: Post[] = [
+    ...getPublishedArticles("ar").map((post) => ({
+      id: -post.id,
+      slug: post.slug,
+      title: post.title,
+      category: post.category,
+      author: post.author,
+      published: true,
+      publishedAt: String(post.publishedAt),
+    })),
+    ...dashboard.posts,
+  ];
   const pending = allAppointments.filter(
-    (a) => a.status === "new" || a.status === "confirmed"
+    (appointment) =>
+      appointment.status === "new" || appointment.status === "confirmed"
   ).length;
 
   return (
@@ -178,7 +268,7 @@ export default async function AdminPage() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <StatusButtons id={a.id} current={a.status} />
+                      <StatusButtons id={a.id} current={a.status} onUpdated={loadDashboard} />
                     </td>
                   </tr>
                 ))}
@@ -252,7 +342,7 @@ export default async function AdminPage() {
 
         {/* blog overview + composer */}
         <section className="mt-12 pb-16">
-          <AdminBlogComposer />
+          <AdminBlogComposer onCreated={loadDashboard} />
           <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/80 shadow-[var(--shadow-card)]">
             <table className="w-full min-w-[680px] text-right text-sm">
               <thead>
@@ -272,7 +362,7 @@ export default async function AdminPage() {
                   >
                     <td className="px-5 py-4 text-xs font-semibold text-wine">
                       <Link
-                        href={`/blog/${p.slug}`}
+                        href={`/blog/read?slug=${encodeURIComponent(p.slug)}`}
                         className="hover:text-gold-deep hover:underline"
                       >
                         {p.title}

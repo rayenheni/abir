@@ -30,6 +30,8 @@ yarn-error.log*
 
 # env files
 .env*
+.dev.vars*
+!.dev.vars.example
 
 # vercel
 .vercel
@@ -39,3 +41,4 @@ yarn-error.log*
 next-env.d.ts
 
 /.cache/
+/.wrangler/

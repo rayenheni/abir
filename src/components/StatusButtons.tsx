@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const OPTIONS: { value: string; label: string; cls: string }[] = [
@@ -13,23 +12,32 @@ const OPTIONS: { value: string; label: string; cls: string }[] = [
 export default function StatusButtons({
   id,
   current,
+  onUpdated,
 }: {
   id: number;
   current: string;
+  onUpdated?: () => void | Promise<void>;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
 
   async function set(status: string) {
     if (busy || status === current) return;
     setBusy(true);
+    setError(false);
     try {
-      await fetch("/api/admin/status", {
+      const response = await fetch("/api/admin/status", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status }),
       });
-      router.refresh();
+      if (!response.ok) {
+        setError(true);
+        return;
+      }
+      await onUpdated?.();
+    } catch {
+      setError(true);
     } finally {
       setBusy(false);
     }
@@ -52,6 +60,11 @@ export default function StatusButtons({
           {o.label}
         </button>
       ))}
+      {error && (
+        <span className="basis-full text-[10px] text-red-600">
+          تعذّر تحديث الحالة.
+        </span>
+      )}
     </div>
   );
 }

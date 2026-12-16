@@ -1,0 +1,11 @@
+name = "abir-waer-pages"
+compatibility_date = "2026-12-16"
+pages_build_output_dir = "./out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "abir-waer-db"
+# Replace this all-zero placeholder with the database_id returned by
+# `npx wrangler d1 create abir-waer-db` before the first deployment.
+database_id = "00000000000000000000000000000000"
+migrations_dir = "migrations"

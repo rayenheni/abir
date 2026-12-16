@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { BLOG_CATEGORIES } from "@/lib/content";
 
 const inputCls =
   "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-xs text-ink outline-none transition-all focus:border-gold focus:ring-2 focus:ring-gold/25";
 
-export default function AdminBlogComposer() {
-  const router = useRouter();
+export default function AdminBlogComposer({
+  onCreated,
+}: {
+  onCreated?: () => void | Promise<void>;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +31,7 @@ export default function AdminBlogComposer() {
       if (res.ok && json.ok) {
         form.reset();
         setOpen(false);
-        router.refresh();
+        await onCreated?.();
       } else {
         setError(json.error ?? "حدث خطأ أثناء النشر.");
       }
