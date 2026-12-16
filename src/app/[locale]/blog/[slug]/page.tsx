@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogPostView from "@/components/views/BlogPostView";
-import { getPublishedArticleBySlug } from "@/lib/articles";
+import { CURATED_ARTICLES, getPublishedArticleBySlug } from "@/lib/articles";
 import { getDictionary, isWesternLocale } from "@/lib/i18n";
 import { OG_IMAGE } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export function generateStaticParams() {
+  return CURATED_ARTICLES.map(({ slug }) => ({ slug }));
+}
+
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;

@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import BlogView from "@/components/views/BlogView";
 import { getDictionary } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 const dict = getDictionary("ar");
 
 export const metadata: Metadata = {

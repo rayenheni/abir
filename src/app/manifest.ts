@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/content";
 
+export const dynamic = "force-static";
+
 // Lets phones show the right name, icon and colours when the site is added to
 // the home screen.
 export default function manifest(): MetadataRoute.Manifest {

@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import HomeView from "@/components/views/HomeView";
 import { getDictionary, isWesternLocale } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

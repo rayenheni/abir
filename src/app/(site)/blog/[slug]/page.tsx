@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import BlogPostView from "@/components/views/BlogPostView";
-import { getPublishedArticleBySlug } from "@/lib/articles";
+import { CURATED_ARTICLES, getPublishedArticleBySlug } from "@/lib/articles";
 import { getDictionary } from "@/lib/i18n";
 import { OG_IMAGE } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
-
 const dict = getDictionary("ar");
+
+export function generateStaticParams() {
+  return CURATED_ARTICLES.map(({ slug }) => ({ slug }));
+}
+
+export const dynamicParams = false;
 
 export async function generateMetadata({
   params,

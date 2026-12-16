@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { getPublishedArticles } from "@/lib/articles";
 import { getSiteUrl } from "@/lib/site";
 
-// Lists the published articles dynamically.
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
+// The static export includes curated articles. Runtime admin posts are served by the API.
 const PAGES: {
   path: string;
   priority: number;

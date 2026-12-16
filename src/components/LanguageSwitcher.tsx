@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { localeHref, type SiteLocale } from "@/lib/i18n";
 
 const LOCALES: { code: SiteLocale; label: string; title: string }[] = [
@@ -12,6 +13,12 @@ const LOCALES: { code: SiteLocale; label: string; title: string }[] = [
 
 export default function LanguageSwitcher() {
   const pathname = usePathname() || "/";
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(window.location.search), 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
   const current: SiteLocale =
     (/^\/(fr|en)(?:\/|$)/.exec(pathname)?.[1] as SiteLocale | undefined) ?? "ar";
   const stripped = pathname.replace(/^\/(fr|en)(?=\/|$)/, "") || "/";
@@ -27,7 +34,7 @@ export default function LanguageSwitcher() {
         return (
           <Link
             key={code}
-            href={localeHref(code, stripped)}
+            href={`${localeHref(code, stripped)}${search}`}
             hrefLang={code}
             lang={code}
             title={title}

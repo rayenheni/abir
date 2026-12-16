@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import HomeView from "@/components/views/HomeView";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   alternates: {
     canonical: "/",
