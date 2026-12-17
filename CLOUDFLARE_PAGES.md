@@ -32,7 +32,7 @@ In Cloudflare Dashboard, open **Workers & Pages → Create application → Pages
 - **Build output directory:** `out`
 - **Build environment variables:** `NODE_VERSION=22` and `NEXT_PUBLIC_SITE_URL=https://your-domain.example`
 
-Replace the example site URL with the final Pages or custom-domain URL. It is used for canonical metadata and the sitemap.
+Replace the example site URL with the final Pages or custom-domain URL. Enter a plain absolute URL (for example, `https://your-project.pages.dev`) — do not paste a Markdown link such as `[site](https://site.example)`. It is used for canonical metadata and the sitemap. If you do not yet have a custom domain, use the `*.pages.dev` URL Cloudflare assigned to this Pages project.
 
 The `functions/` directory is deployed by Pages alongside the generated static site. The `DB` binding is declared in `wrangler.toml`; if you manage bindings in the dashboard instead, create a D1 binding named exactly `DB` and select `abir-waer-db`.
 
