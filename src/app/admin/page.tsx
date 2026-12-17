@@ -1,400 +1,322 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { SITE } from "@/lib/content";
-import { getPublishedArticles } from "@/lib/articles";
-import AdminGate from "@/components/AdminGate";
+import LegalIcon from "@/components/LegalIcon";
 import StatusButtons from "@/components/StatusButtons";
-import AdminBlogComposer from "@/components/AdminBlogComposer";
+import { useAdminWorkspace } from "@/components/admin/AdminContext";
+import {
+  formatAdminDateTime,
+  hasTranslation,
+  STATUS_BADGE_CLS,
+} from "@/components/admin/types";
 
-type Inquiry = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string | null;
-  subject: string | null;
-  message: string;
-  createdAt: string;
-};
+export default function AdminOverviewPage() {
+  const { locale, t, dashboard, analytics, allPosts, refresh } =
+    useAdminWorkspace();
+  const o = t.overview;
 
-type Appointment = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  caseType: string;
-  preferredDate: string;
-  preferredTime: string;
-  notes: string | null;
-  status: string;
-  createdAt: string;
-};
+  const appointments = dashboard.appointments;
+  const inquiries = dashboard.inquiries;
 
-type Post = {
-  id: number;
-  slug: string;
-  title: string;
-  category: string;
-  author: string;
-  published: boolean;
-  publishedAt: string;
-};
+  const newCount = appointments.filter((a) => a.status === "new").length;
+  const confirmedCount = appointments.filter((a) => a.status === "confirmed").length;
+  const doneCount = appointments.filter((a) => a.status === "done").length;
+  const pendingCount = newCount + confirmedCount;
 
-type Dashboard = {
-  inquiries: Inquiry[];
-  appointments: Appointment[];
-  posts: Post[];
-};
-
-const dateFmt = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-const STATUS_LABEL: Record<string, string> = {
-  new: "جديد",
-  confirmed: "مؤكد",
-  done: "منجز",
-  cancelled: "ملغي",
-};
-
-type AuthState = "checking" | "unauthenticated" | "ready" | "error";
-
-export default function AdminPage() {
-  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [authState, setAuthState] = useState<AuthState>("checking");
-  const [loadError, setLoadError] = useState("");
-
-  const loadDashboard = useCallback(async () => {
-    setLoadError("");
-    try {
-      const response = await fetch("/api/admin/dashboard", {
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      if (response.status === 401) {
-        setAuthState("unauthenticated");
-        setDashboard(null);
-        return;
-      }
-      if (!response.ok) throw new Error("تعذّر تحميل بيانات لوحة الإدارة.");
-      const data = (await response.json()) as Dashboard;
-      setDashboard(data);
-      setAuthState("ready");
-    } catch (error) {
-      setLoadError(
-        error instanceof Error ? error.message : "تعذّر الاتصال بالخادم."
-      );
-      setAuthState("error");
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => void loadDashboard(), 0);
-    return () => window.clearTimeout(timer);
-  }, [loadDashboard]);
-
-  if (authState === "checking") {
-    return (
-      <section className="on-dark flex min-h-screen items-center justify-center bg-wine-deep px-6 text-sm text-on-wine-faint">
-        جارٍ التحقق من صلاحية الدخول…
-      </section>
-    );
-  }
-  if (authState === "unauthenticated") return <AdminGate />;
-  if (authState === "error" || !dashboard) {
-    return (
-      <section className="on-dark flex min-h-screen flex-col items-center justify-center gap-5 bg-wine-deep px-6 text-center">
-        <p className="max-w-md text-sm leading-7 text-red-200">
-          {loadError || "تعذّر تحميل لوحة الإدارة."}
-        </p>
-        <button
-          type="button"
-          onClick={() => void loadDashboard()}
-          className="rounded-full bg-gold px-6 py-3 text-sm font-bold text-wine-deep"
-        >
-          إعادة المحاولة
-        </button>
-      </section>
-    );
-  }
-
-  const allInquiries = dashboard.inquiries;
-  const allAppointments = dashboard.appointments;
-  const allPosts: Post[] = [
-    ...getPublishedArticles("ar").map((post) => ({
-      id: -post.id,
-      slug: post.slug,
-      title: post.title,
-      category: post.category,
-      author: post.author,
-      published: true,
-      publishedAt: String(post.publishedAt),
-    })),
-    ...dashboard.posts,
-  ];
-  const pending = allAppointments.filter(
-    (appointment) =>
-      appointment.status === "new" || appointment.status === "confirmed"
+  const publishedCount = allPosts.filter((p) => p.published).length;
+  const draftCount = allPosts.filter((p) => !p.published).length;
+  const translatedCount = allPosts.filter(
+    (p) => hasTranslation(p.translations?.fr) && hasTranslation(p.translations?.en)
   ).length;
 
-  return (
-    <div className="min-h-screen bg-cream">
-      {/* top bar */}
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-wine-deep text-on-wine">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-[clamp(18px,4.2vw,56px)] py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 font-display text-xs font-bold text-gold">
-              ع.و
-            </span>
-            <div>
-              <p className="text-sm font-bold">لوحة إدارة المكتب</p>
-              <p className="text-[10px] text-on-wine-faint">
-                {SITE.firmNameAr}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/blog"
-              className="rounded-full border border-gold/35 px-4 py-2 text-xs font-semibold text-gold-soft transition-colors hover:border-gold hover:text-gold"
-            >
-              معاينة المدوّنة
-            </Link>
-            <Link
-              href="/"
-              className="rounded-full border border-on-wine/25 px-5 py-2 text-xs font-semibold text-on-wine transition-colors hover:border-gold hover:text-gold"
-            >
-              ← العودة للموقع
-            </Link>
-          </div>
-        </div>
-      </header>
+  const recentAppointments = appointments.slice(0, 5);
+  const recentInquiries = inquiries.slice(0, 5);
 
-      <main className="mx-auto max-w-[1360px] px-[clamp(18px,4.2vw,56px)] py-10">
-        {/* stats */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: "رسائل واستفسارات واردة", value: allInquiries.length },
-            { label: "إجمالي طلبات الحجز", value: allAppointments.length },
-            { label: "مواعيد قيد المتابعة", value: pending },
-            {
-              label: "قراءات قانونية منشورة",
-              value: allPosts.filter((p) => p.published).length,
-            },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-ink/10 bg-white/80 p-6 shadow-[var(--shadow-card)]"
+  const statusLabels: Record<string, string> = {
+    new: t.statuses.new,
+    confirmed: t.statuses.confirmed,
+    done: t.statuses.done,
+    cancelled: t.statuses.cancelled,
+  };
+
+  const kpis = [
+    {
+      label: o.kpiVisitors,
+      value: analytics.summary.totalViews,
+      hint: `${analytics.summary.totalUniqueVisitors} ${o.kpiUniqueSuffix} · ${analytics.summary.todayViews} ${o.kpiTodaySuffix}`,
+      href: "/admin/analytics",
+      accent: "text-wine",
+    },
+    {
+      label: o.kpiPending,
+      value: pendingCount,
+      hint: `${newCount} ${o.kpiNew} · ${confirmedCount} ${o.kpiConfirmed}`,
+      href: "/admin/reservations",
+      accent: "text-sky-700",
+    },
+    {
+      label: o.kpiTotalBookings,
+      value: appointments.length,
+      hint: `${doneCount} ${o.kpiDoneSuffix}`,
+      href: "/admin/reservations",
+      accent: "text-gold-deep",
+    },
+    {
+      label: o.kpiMessages,
+      value: inquiries.length,
+      hint: inquiries[0]
+        ? `${o.kpiLastMessage} ${formatAdminDateTime(inquiries[0].createdAt, locale)}`
+        : o.kpiNoMessages,
+      href: "/admin/messages",
+      accent: "text-wine",
+    },
+    {
+      label: o.kpiPublishedArticles,
+      value: publishedCount,
+      hint: `${translatedCount} ${o.kpiTranslatedSuffix} · ${draftCount} ${o.kpiDraftSuffix}`,
+      href: "/admin/articles",
+      accent: "text-emerald-700",
+    },
+  ];
+
+  const workspaceCards = [
+    {
+      href: "/admin/reservations",
+      icon: "clock",
+      title: o.cardReservationsTitle,
+      description: o.cardReservationsDesc,
+      stat: `${pendingCount} ${o.cardReservationsStatSuffix}`,
+      cta: o.cardReservationsCta,
+    },
+    {
+      href: "/admin/messages",
+      icon: "mail",
+      title: o.cardMessagesTitle,
+      description: o.cardMessagesDesc,
+      stat: `${inquiries.length} ${o.cardMessagesStatSuffix}`,
+      cta: o.cardMessagesCta,
+    },
+    {
+      href: "/admin/articles",
+      icon: "doc",
+      title: o.cardArticlesTitle,
+      description: o.cardArticlesDesc,
+      stat: `${publishedCount} ${o.cardArticlesStatSuffix}`,
+      cta: o.cardArticlesCta,
+    },
+    {
+      href: "/admin/analytics",
+      icon: "chart",
+      title: o.cardAnalyticsTitle,
+      description: o.cardAnalyticsDesc,
+      stat: `${analytics.summary.totalArticleViews} ${o.cardAnalyticsStatSuffix}`,
+      cta: o.cardAnalyticsCta,
+    },
+  ];
+
+  const arrow = locale === "ar" ? "←" : "→";
+
+  return (
+    <div className="space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="section-eyebrow">{o.eyebrow}</span>
+          <h1 className="mt-2 text-2xl font-bold text-wine sm:text-3xl">
+            {o.title}
+          </h1>
+          <p className="mt-1.5 text-xs leading-6 text-ink-soft">{o.subtitle}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/articles?compose=1"
+            className="rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-wine-deep transition-colors hover:bg-gold-soft"
+          >
+            {o.newArticleBtn}
+          </Link>
+          <Link
+            href="/admin/reservations"
+            className="rounded-full bg-wine px-5 py-2.5 text-xs font-bold text-on-wine transition-colors hover:bg-wine-soft"
+          >
+            {o.reviewAppointmentsBtn}
+          </Link>
+        </div>
+      </div>
+
+      {/* KPIs */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {kpis.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="card-lift rounded-2xl border border-ink/10 bg-white/85 p-6 shadow-[var(--shadow-card)]"
+          >
+            <p className={`numeral font-display text-3xl font-bold ${item.accent}`}>
+              {item.value}
+            </p>
+            <p className="mt-2 text-xs font-bold text-wine">{item.label}</p>
+            <p className="numeral mt-1.5 text-[11px] text-ink-faint">
+              {item.hint}
+            </p>
+          </Link>
+        ))}
+      </div>
+
+      {/* Workspace Shortcut Modules */}
+      <section aria-label={o.sectionsTitle}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-bold text-wine">{o.sectionsTitle}</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {workspaceCards.map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="practice-card card-lift flex flex-col justify-between rounded-2xl border border-ink/10 bg-white/85 p-6 shadow-[var(--shadow-card)]"
             >
-              <p className="numeral font-display text-3xl font-bold text-gold-deep">
-                {s.value}
-              </p>
-              <p className="mt-2 text-xs font-semibold text-ink-soft">
-                {s.label}
-              </p>
-            </div>
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/35 bg-gold/10 text-gold-deep">
+                    <LegalIcon name={card.icon} className="h-5 w-5" />
+                  </span>
+                  <span className="numeral rounded-full border border-ink/10 bg-beige/70 px-3 py-1 text-[11px] font-semibold text-ink-soft">
+                    {card.stat}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-base font-bold text-wine">
+                  {card.title}
+                </h3>
+                <p className="mt-2 text-xs leading-6 text-ink-soft">
+                  {card.description}
+                </p>
+              </div>
+              <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-3.5 text-xs font-bold text-gold-deep">
+                <span>{card.cta}</span>
+                <span className="practice-arrow">{arrow}</span>
+              </div>
+            </Link>
           ))}
         </div>
+      </section>
 
-        {/* appointments */}
-        <section className="mt-12">
-          <h2 className="mb-5 text-lg font-bold text-wine">
-            طلبات حجز المواعيد
-          </h2>
-          <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/80 shadow-[var(--shadow-card)]">
-            <table className="w-full min-w-[860px] text-right text-sm">
-              <thead>
-                <tr className="border-b border-ink/10 bg-beige/70 text-[11px] font-bold text-ink-soft">
-                  <th className="px-5 py-4">الموكل</th>
-                  <th className="px-5 py-4">مجال الاختصاص</th>
-                  <th className="px-5 py-4">الموعد المفضل</th>
-                  <th className="px-5 py-4">ملاحظات</th>
-                  <th className="px-5 py-4">الحالة</th>
-                  <th className="px-5 py-4">تحديث الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allAppointments.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="px-5 py-10 text-center text-ink-faint"
-                    >
-                      لا توجد طلبات حجز بعد.
-                    </td>
-                  </tr>
-                )}
-                {allAppointments.map((a) => (
-                  <tr
+      {/* Recent Activity */}
+      <div className="grid gap-6 xl:grid-cols-2">
+        {/* Recent Reservations */}
+        <section className="rounded-2xl border border-ink/10 bg-white/85 p-6 shadow-[var(--shadow-card)]">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-wine">
+                {o.recentAppointmentsTitle}
+              </h2>
+              <p className="text-[11px] text-ink-faint">
+                {o.recentAppointmentsSub}
+              </p>
+            </div>
+            <Link
+              href="/admin/reservations"
+              className="text-xs font-bold text-gold-deep hover:underline"
+            >
+              {o.viewAll}
+            </Link>
+          </div>
+
+          {recentAppointments.length === 0 ? (
+            <p className="rounded-xl bg-beige/40 px-4 py-8 text-center text-xs text-ink-faint">
+              {o.noAppointments}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {recentAppointments.map((a) => {
+                const badgeCls =
+                  STATUS_BADGE_CLS[a.status] ?? "bg-ink/10 text-ink-soft";
+                return (
+                  <div
                     key={a.id}
-                    className="border-b border-ink/5 align-top last:border-0"
+                    className="rounded-xl border border-ink/10 bg-cream/60 p-4"
                   >
-                    <td className="px-5 py-4">
-                      <p className="font-bold text-wine">{a.name}</p>
-                      <p
-                        dir="ltr"
-                        className="numeral text-right text-[11px] text-ink-faint"
-                      >
-                        {a.phone}
-                      </p>
-                      <p dir="ltr" className="text-right text-[11px] text-ink-faint">
-                        {a.email}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4 text-xs font-medium text-ink-soft">
-                      {a.caseType}
-                    </td>
-                    <td className="numeral px-5 py-4 text-xs text-ink-soft">
-                      {a.preferredDate} — {a.preferredTime}
-                    </td>
-                    <td className="max-w-[240px] px-5 py-4 text-xs leading-6 text-ink-soft">
-                      {a.notes ?? "—"}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${
-                          a.status === "new"
-                            ? "bg-sky-100 text-sky-700"
-                            : a.status === "confirmed"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : a.status === "done"
-                                ? "bg-gold/20 text-gold-deep"
-                                : "bg-red-100 text-red-600"
-                        }`}
-                      >
-                        {STATUS_LABEL[a.status] ?? a.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <StatusButtons id={a.id} current={a.status} onUpdated={loadDashboard} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* inquiries */}
-        <section className="mt-12">
-          <h2 className="mb-5 text-lg font-bold text-wine">
-            رسائل واستفسارات التواصل
-          </h2>
-          <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/80 shadow-[var(--shadow-card)]">
-            <table className="w-full min-w-[760px] text-right text-sm">
-              <thead>
-                <tr className="border-b border-ink/10 bg-beige/70 text-[11px] font-bold text-ink-soft">
-                  <th className="px-5 py-4">المرسل</th>
-                  <th className="px-5 py-4">الموضوع</th>
-                  <th className="px-5 py-4">التفاصيل</th>
-                  <th className="px-5 py-4">التاريخ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allInquiries.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="px-5 py-10 text-center text-ink-faint"
-                    >
-                      لا توجد رسائل بعد.
-                    </td>
-                  </tr>
-                )}
-                {allInquiries.map((q) => (
-                  <tr
-                    key={q.id}
-                    className="border-b border-ink/5 align-top last:border-0"
-                  >
-                    <td className="px-5 py-4">
-                      <p className="font-bold text-wine">{q.name}</p>
-                      <p dir="ltr" className="text-right text-[11px] text-ink-faint">
-                        {q.email}
-                      </p>
-                      {q.phone && (
-                        <p
-                          dir="ltr"
-                          className="numeral text-right text-[11px] text-ink-faint"
-                        >
-                          {q.phone}
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-wine">{a.name}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-soft">
+                          {a.caseType}
                         </p>
-                      )}
-                    </td>
-                    <td className="px-5 py-4 text-xs font-medium text-ink-soft">
-                      {q.subject ?? "—"}
-                    </td>
-                    <td className="max-w-[380px] px-5 py-4 text-xs leading-6 text-ink-soft">
-                      {q.message.length > 300
-                        ? `${q.message.slice(0, 300)}…`
-                        : q.message}
-                    </td>
-                    <td className="numeral whitespace-nowrap px-5 py-4 text-[11px] text-ink-faint">
-                      {dateFmt.format(new Date(q.createdAt))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badgeCls}`}
+                      >
+                        {statusLabels[a.status] ?? a.status}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-faint">
+                      <span className="numeral">
+                        {a.preferredDate} — {a.preferredTime}
+                      </span>
+                      <span dir="ltr" className="numeral">
+                        {a.phone}
+                      </span>
+                    </div>
+                    <div className="mt-3 border-t border-ink/10 pt-3">
+                      <StatusButtons
+                        id={a.id}
+                        current={a.status}
+                        onUpdated={refresh}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
-        {/* blog overview + composer */}
-        <section className="mt-12 pb-16">
-          <AdminBlogComposer onCreated={loadDashboard} />
-          <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white/80 shadow-[var(--shadow-card)]">
-            <table className="w-full min-w-[680px] text-right text-sm">
-              <thead>
-                <tr className="border-b border-ink/10 bg-beige/70 text-[11px] font-bold text-ink-soft">
-                  <th className="px-5 py-4">العنوان</th>
-                  <th className="px-5 py-4">التصنيف</th>
-                  <th className="px-5 py-4">الكاتبة</th>
-                  <th className="px-5 py-4">الحالة</th>
-                  <th className="px-5 py-4">تاريخ النشر</th>
-                </tr>
-              </thead>
-              <tbody>
-                {allPosts.map((p) => (
-                  <tr
-                    key={p.id}
-                    className="border-b border-ink/5 last:border-0"
-                  >
-                    <td className="px-5 py-4 text-xs font-semibold text-wine">
-                      <Link
-                        href={`/blog/read?slug=${encodeURIComponent(p.slug)}`}
-                        className="hover:text-gold-deep hover:underline"
-                      >
-                        {p.title}
-                      </Link>
-                    </td>
-                    <td className="px-5 py-4 text-xs text-ink-soft">
-                      {p.category}
-                    </td>
-                    <td className="px-5 py-4 text-xs text-ink-soft">
-                      {p.author}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${
-                          p.published
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-ink/10 text-ink-soft"
-                        }`}
-                      >
-                        {p.published ? "منشور" : "مسودة"}
-                      </span>
-                    </td>
-                    <td className="numeral whitespace-nowrap px-5 py-4 text-[11px] text-ink-faint">
-                      {dateFmt.format(new Date(p.publishedAt))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* Recent Messages */}
+        <section className="rounded-2xl border border-ink/10 bg-white/85 p-6 shadow-[var(--shadow-card)]">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-wine">
+                {o.recentMessagesTitle}
+              </h2>
+              <p className="text-[11px] text-ink-faint">{o.recentMessagesSub}</p>
+            </div>
+            <Link
+              href="/admin/messages"
+              className="text-xs font-bold text-gold-deep hover:underline"
+            >
+              {o.openInbox}
+            </Link>
           </div>
+
+          {recentInquiries.length === 0 ? (
+            <p className="rounded-xl bg-beige/40 px-4 py-8 text-center text-xs text-ink-faint">
+              {o.noMessages}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {recentInquiries.map((q) => (
+                <Link
+                  key={q.id}
+                  href="/admin/messages"
+                  className="block rounded-xl border border-ink/10 bg-cream/60 p-4 transition-colors hover:border-gold/50 hover:bg-white"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-wine">{q.name}</p>
+                    <span className="numeral text-[10px] text-ink-faint">
+                      {formatAdminDateTime(q.createdAt, locale)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-gold-deep">
+                    {q.subject || o.generalInquiry}
+                  </p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-6 text-ink-soft">
+                    {q.message}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

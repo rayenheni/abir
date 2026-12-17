@@ -57,22 +57,24 @@ export default function BlogPostReader({
       const slug = new URL(window.location.href).searchParams.get("slug")?.trim();
       if (!slug) return null;
 
-      const curated = getCuratedPost(slug, locale);
-      if (curated) return curated;
-
       try {
         const response = await fetch(
           `/api/posts?slug=${encodeURIComponent(slug)}&locale=${locale}`,
           { cache: "no-store" }
         );
-        if (!response.ok) return null;
-        const payload = (await response.json()) as {
-          post?: LocalizedBlogPost | null;
-        };
-        return payload.post?.published ? payload.post : null;
+        if (response.ok) {
+          const payload = (await response.json()) as {
+            post?: LocalizedBlogPost | null;
+            hidden?: boolean;
+          };
+          if (payload.hidden) return null;
+          if (payload.post?.published) return payload.post;
+        }
       } catch {
-        return null;
+        // Fallback to curated article if API is unreachable
       }
+
+      return getCuratedPost(slug, locale);
     };
 
     void loadPost().then((data) => {

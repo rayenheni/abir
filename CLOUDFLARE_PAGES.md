@@ -14,7 +14,7 @@ npx wrangler login
 npx wrangler d1 create abir-waer-db
 ```
 
-Wrangler prints a `database_id`. Replace the all-zero placeholder `database_id` in `wrangler.toml` with that value, then apply the schema:
+Wrangler prints a `database_id`. Replace the all-zero placeholder `database_id` in `wrangler.toml` with that value, then apply all migrations (`0001_initial.sql`, `0002_multilingual_articles.sql`, and `0003_analytics.sql`):
 
 ```sh
 npm run db:migrate:remote
@@ -51,8 +51,10 @@ Save the project settings and trigger a deployment. After it finishes, check:
 
 - `/api/health` returns `{"ok":true}`
 - `/booking` and `/contact` can submit their forms
-- `/admin` accepts the configured password
+- `/admin` accepts the configured password and opens the workspace overview
+- `/admin/reservations`, `/admin/messages`, `/admin/articles`, and `/admin/analytics` manage appointments, inquiries, multilingual blog posts, and D1 visitor/article statistics
 - `/blog` shows the curated articles; new admin-created posts appear there after publishing
+- Visiting public pages and articles increments D1 counters visible in `/admin/analytics`
 
 ## Local Pages preview
 

@@ -27,17 +27,26 @@ export default function BlogList({
   const allLabel = dict.blog.allCategory;
   const arrow = locale === "ar" ? "←" : "→";
   const [runtimePosts, setRuntimePosts] = useState<LocalizedBlogPost[]>([]);
+  const [hiddenSlugs, setHiddenSlugs] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     let active = true;
     fetch(`/api/posts?locale=${locale}`, { cache: "no-store" })
       .then(async (response) => {
-        if (!response.ok) return [];
-        const payload = (await response.json()) as { posts?: LocalizedBlogPost[] };
-        return Array.isArray(payload.posts) ? payload.posts : [];
+        if (!response.ok) return { posts: [], hiddenSlugs: [] };
+        const payload = (await response.json()) as {
+          posts?: LocalizedBlogPost[];
+          hiddenSlugs?: string[];
+        };
+        return {
+          posts: Array.isArray(payload.posts) ? payload.posts : [],
+          hiddenSlugs: Array.isArray(payload.hiddenSlugs) ? payload.hiddenSlugs : [],
+        };
       })
-      .then((items) => {
-        if (active) setRuntimePosts(items);
+      .then(({ posts: items, hiddenSlugs: hidden }) => {
+        if (!active) return;
+        setRuntimePosts(items);
+        setHiddenSlugs(new Set(hidden));
       })
       .catch(() => {
         // The curated articles remain available if the Pages Function is not configured.
@@ -49,12 +58,14 @@ export default function BlogList({
 
   const allPosts = useMemo(() => {
     const bySlug = new Map<string, LocalizedBlogPost>();
-    for (const post of posts) bySlug.set(post.slug, post);
+    for (const post of posts) {
+      if (!hiddenSlugs.has(post.slug)) bySlug.set(post.slug, post);
+    }
     for (const post of runtimePosts) bySlug.set(post.slug, post);
     return [...bySlug.values()].sort(
       (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
-  }, [posts, runtimePosts]);
+  }, [posts, runtimePosts, hiddenSlugs]);
 
   const categories = useMemo(() => {
     const set = new Set(allPosts.map((p) => p.category));

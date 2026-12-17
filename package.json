@@ -7,8 +7,8 @@
     "start": "wrangler pages dev out",
     "pages:dev": "npm run build && wrangler pages dev out",
     "pages:deploy": "npm run build && wrangler pages deploy out",
-    "db:migrate:local": "wrangler d1 execute abir-waer-db --local --file=migrations/0001_initial.sql",
-    "db:migrate:remote": "wrangler d1 execute abir-waer-db --remote --file=migrations/0001_initial.sql",
+    "db:migrate:local": "wrangler d1 migrations apply abir-waer-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply abir-waer-db --remote",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

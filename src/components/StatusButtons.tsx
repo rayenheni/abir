@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const OPTIONS: { value: string; label: string; cls: string }[] = [
-  { value: "new", label: "جديد", cls: "border-sky-300 text-sky-700 hover:bg-sky-50" },
-  { value: "confirmed", label: "مؤكد", cls: "border-emerald-300 text-emerald-700 hover:bg-emerald-50" },
-  { value: "done", label: "منجز", cls: "border-gold/60 text-gold-deep hover:bg-gold/10" },
-  { value: "cancelled", label: "ملغي", cls: "border-red-300 text-red-600 hover:bg-red-50" },
-];
+import { useAdminWorkspace } from "@/components/admin/AdminContext";
 
 export default function StatusButtons({
   id,
@@ -18,8 +12,16 @@ export default function StatusButtons({
   current: string;
   onUpdated?: () => void | Promise<void>;
 }) {
+  const { t } = useAdminWorkspace();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+
+  const options = [
+    { value: "new", label: t.statuses.new, cls: "border-sky-300 text-sky-700 hover:bg-sky-50" },
+    { value: "confirmed", label: t.statuses.confirmed, cls: "border-emerald-300 text-emerald-700 hover:bg-emerald-50" },
+    { value: "done", label: t.statuses.done, cls: "border-gold/60 text-gold-deep hover:bg-gold/10" },
+    { value: "cancelled", label: t.statuses.cancelled, cls: "border-red-300 text-red-600 hover:bg-red-50" },
+  ];
 
   async function set(status: string) {
     if (busy || status === current) return;
@@ -29,6 +31,7 @@ export default function StatusButtons({
       const response = await fetch("/api/admin/status", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ id, status }),
       });
       if (!response.ok) {
@@ -45,7 +48,7 @@ export default function StatusButtons({
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {OPTIONS.map((o) => (
+      {options.map((o) => (
         <button
           key={o.value}
           type="button"
@@ -62,7 +65,7 @@ export default function StatusButtons({
       ))}
       {error && (
         <span className="basis-full text-[10px] text-red-600">
-          تعذّر تحديث الحالة.
+          {t.statuses.updateError}
         </span>
       )}
     </div>

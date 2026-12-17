@@ -92,6 +92,12 @@ export default function LegalIcon({
           <circle cx="12" cy="9.5" r="2.5" />
         </svg>
       );
+    case "chart":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+          <path d="M3 20h18M7 16v-5M12 16V7M17 16v-8" />
+        </svg>
+      );
     case "clock":
     default:
       return (

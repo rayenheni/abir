@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import LocaleDocumentSettings from "@/components/LocaleDocumentSettings";
+import SiteAnalyticsTracker from "@/components/SiteAnalyticsTracker";
 import { getDictionary, isWesternLocale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -52,6 +53,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <>
       <LocaleDocumentSettings locale={locale} />
+      <SiteAnalyticsTracker locale={locale} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-wine-deep"
