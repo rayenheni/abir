@@ -7,5 +7,5 @@ binding = "DB"
 database_name = "abir-waer-db"
 # Replace this all-zero placeholder with the database_id returned by
 # `npx wrangler d1 create abir-waer-db` before the first deployment.
-database_id = "00000000000000000000000000000000"
+database_id = "9c95dd99-078f-447a-833b-fc05d92d39c3"
 migrations_dir = "migrations"
